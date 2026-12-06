@@ -247,7 +247,6 @@ pbx = f'''// !$*UTF8*$!
 \t\t\tisa = PBXResourcesBuildPhase;
 \t\t\tbuildActionMask = 2147483647;
 \t\t\tfiles = (
-\t\t\t\t{uid("build:Info.plist")} /* Info.plist in Resources */,
 \t\t\t);
 \t\t\trunOnlyForDeploymentPostprocessing = 0;
 \t\t}};
