@@ -33,7 +33,7 @@ struct VerificationView: View {
                 .font(.caption).foregroundColor(Theme.text2)
             Spacer()
         }
-        .sheet(isPresented: $showCapture) {
+        .fullScreenCover(isPresented: $showCapture) {
             CaptureView(
                 capture: VideoCaptureSession(), title: "真人验证",
                 instruction: "请全裸全身正对镜头，按提示缓慢展示正面、侧面与背面。至少 3 分钟。",

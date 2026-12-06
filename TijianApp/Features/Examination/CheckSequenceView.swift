@@ -124,7 +124,7 @@ struct CheckItemView: View {
             GuidanceManager.shared.speak("系统指令：\(item.name)检查现在开始。\(step?.instruction ?? "")")
             if item.id == "surgery" { randomActions = randomSurgeryActions() }
         }
-        .sheet(isPresented: $showCapture) {
+        .fullScreenCover(isPresented: $showCapture) {
             if let step {
                 CaptureView(
                     capture: VideoCaptureSession(), title: "\(item.name) · \(step.title)",

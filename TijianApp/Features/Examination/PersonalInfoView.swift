@@ -58,7 +58,7 @@ struct PersonalInfoView: View {
                 faceTaken = true
             }
         }
-        .sheet(isPresented: $showDressed) {
+        .fullScreenCover(isPresented: $showDressed) {
             CaptureView(
                 capture: VideoCaptureSession(), title: "穿着展示视频",
                 instruction: "请穿着完整衣物，正对镜头缓慢转身，展示全身。至少 1 分钟。",

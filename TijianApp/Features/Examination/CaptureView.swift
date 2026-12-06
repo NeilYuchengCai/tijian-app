@@ -57,6 +57,7 @@ struct CaptureView: View {
 
     @StateObject private var guidance = GuidanceManager.shared
     @State private var segments: [URL] = []
+    @State private var segmentDurations: [TimeInterval] = []
     @State private var showCancel = false
     @State private var showFinish = false
     @State private var status = ""
@@ -64,6 +65,10 @@ struct CaptureView: View {
     @State private var errorMessage = ""
 
     private var recordedSeconds: Int { Int(capture.recordedDuration) }
+    private var totalSeconds: Int {
+        Int(segmentDurations.reduce(0) { $0 + $1 }) + (capture.isRecording ? recordedSeconds : 0)
+    }
+    private var durationMet: Bool { totalSeconds >= minSeconds }
 
     var body: some View {
         ZStack {
@@ -111,7 +116,7 @@ struct CaptureView: View {
                         .padding(.horizontal, 12).padding(.vertical, 6)
                         .background(.black.opacity(0.55)).clipShape(Capsule())
                     } else if !segments.isEmpty {
-                        Text("已录制 \(segments.count) 段 · 可继续补拍或完成")
+                        Text("已录制 \(segments.count) 段 · 共 \(totalSeconds)s / 至少 \(minSeconds)s\(durationMet ? " · 可完成" : " · 需补拍")")
                             .font(.caption).foregroundColor(.white)
                             .padding(8).background(.black.opacity(0.55)).clipShape(Capsule())
                     }
@@ -133,11 +138,12 @@ struct CaptureView: View {
                             }
                             if !segments.isEmpty {
                                 Button { showFinish = true } label: {
-                                    Label("完成", systemImage: "checkmark.circle.fill")
+                                    Label(durationMet ? "完成" : "时长不足", systemImage: durationMet ? "checkmark.circle.fill" : "hourglass.circle")
                                         .font(.system(size: 16, weight: .semibold)).foregroundColor(.white)
                                         .padding(.horizontal, 20).padding(.vertical, 12)
-                                        .background(Theme.success).clipShape(Capsule())
+                                        .background(durationMet ? Theme.success : Theme.surface2).clipShape(Capsule())
                                 }
+                                .disabled(!durationMet)
                             }
                         }
                     }
@@ -178,7 +184,9 @@ struct CaptureView: View {
             DispatchQueue.main.async {
                 if let u = result {
                     segments.append(u)
-                    guidance.speak("本段拍摄完成，可继续补拍或点击完成")
+                    segmentDurations.append(capture.recordedDuration)
+                    let done = Int(segmentDurations.reduce(0) { $0 + $1 })
+                    guidance.speak(done >= minSeconds ? "时长已达标，可点击完成或继续补拍" : "本段完成，当前共 \(done) 秒，仍需补拍至 \(minSeconds) 秒")
                 } else {
                     errorMessage = "本段录制失败，请重试"
                 }
@@ -204,7 +212,10 @@ struct CaptureView: View {
     }
 
     private func finish() {
-        guard !segments.isEmpty else { return }
+        guard !segments.isEmpty, durationMet else {
+            status = "录制时长不足：当前 \(totalSeconds) 秒，至少需要 \(minSeconds) 秒，请继续补拍。"
+            return
+        }
         let clips = segments
         Task {
             let tts = await GuidanceManager.shared.synthesizeToFile(lines: captions, name: "cap")

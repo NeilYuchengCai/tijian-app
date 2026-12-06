@@ -29,7 +29,7 @@ struct UndressView: View {
             .padding(.horizontal, 20)
             Spacer()
         }
-        .sheet(isPresented: $showCapture) {
+        .fullScreenCover(isPresented: $showCapture) {
             CaptureView(
                 capture: VideoCaptureSession(), title: "脱衣记录",
                 instruction: "请从穿着完整开始，逐件脱下衣物，全程全身入镜，至少 5 分钟。",

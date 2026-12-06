@@ -94,7 +94,27 @@ final class VideoCaptureSession: NSObject, ObservableObject {
 
     func switchCamera() {
         let current = videoInput?.device.position ?? .front
-        configure(position: current == .front ? .back : .front)
+        let next: AVCaptureDevice.Position = current == .front ? .back : .front
+        sessionQueue.async {
+            let s = self.session
+            if self.recording { return }   // never swap inputs mid-recording
+            s.beginConfiguration()
+            if let old = self.videoInput { s.removeInput(old) }
+            if let dev = Self.camera(for: next),
+               let input = try? AVCaptureDeviceInput(device: dev), s.canAddInput(input) {
+                s.addInput(input); self.videoInput = input
+            }
+            // Re-apply orientation to all outputs after input change.
+            if let conn = self.movieOutput.connection(with: .video) {
+                if conn.isVideoOrientationSupported { conn.videoOrientation = .portrait }
+            }
+            s.commitConfiguration()
+            if !s.isRunning { s.startRunning() }
+            DispatchQueue.main.async {
+                self.previewLayer?.session = s
+                self.previewLayer?.setNeedsLayout()
+            }
+        }
     }
 
     func startRecording(to url: URL, completion: ((URL?) -> Void)? = nil) {
