@@ -5,8 +5,9 @@ import CryptoKit
 
 // MARK: - Capture session
 
-/// AVFoundation capture + recording. State is mutated only on `sessionQueue`;
-/// @Published UI state is explicitly hopped to the main queue.
+/// Uses AVCaptureMovieFileOutput: the system writes video + audio to disk in
+/// one pass. This avoids the pixel-buffer adaptor / CMTime / audio-track
+/// mismatch crashes of a hand-rolled AVAssetWriter pipeline.
 final class VideoCaptureSession: NSObject, ObservableObject {
 
     @Published var isRecording = false
@@ -14,65 +15,73 @@ final class VideoCaptureSession: NSObject, ObservableObject {
     @Published var errorMessage: String?
 
     let session = AVCaptureSession()
-    private var videoInput: AVCaptureDeviceInput?
+    private let sessionQueue = DispatchQueue(label: "com.local.tijian.capture")
+    private let movieOutput = AVCaptureMovieFileOutput()
     private var photoOutput = AVCapturePhotoOutput()
-    private var assetWriter: AVAssetWriter?
-    private var videoWriterInput: AVAssetWriterInput?
-    private var audioWriterInput: AVAssetWriterInput?
-    private var adaptor: AVAssetWriterInputPixelBufferAdaptor?
+    private var videoInput: AVCaptureDeviceInput?
+    private var audioInput: AVCaptureDeviceInput?
     private var timer: Timer?
     private var stillCompletion: ((Data?) -> Void)?
-    private let sessionQueue = DispatchQueue(label: "com.local.tijian.capture")
-
-    // Guarded by sessionQueue
-    private var recording = false
-    private var startMediaTime: CMTime = .zero
-    private var sessionStart = Date()
-    private var outputURL: URL?
-
+    private var recordingCompletion: ((URL?) -> Void)?
+    private var recordStart = Date()
     private let stateLock = NSLock()
-    private var _recordingFlag = false
-    private var recordingFlag: Bool {
-        get { stateLock.lock(); defer { stateLock.unlock() }; return _recordingFlag }
-        set { stateLock.lock(); _recordingFlag = newValue; stateLock.unlock() }
-    }
+    private var _recording = false
 
     var previewLayer: AVCaptureVideoPreviewLayer?
+
+    private var recording: Bool {
+        get { stateLock.lock(); defer { stateLock.unlock() }; return _recording }
+        set { stateLock.lock(); _recording = newValue; stateLock.unlock() }
+    }
 
     override init() { super.init() }
 
     func configure(position: AVCaptureDevice.Position = .front) {
         sessionQueue.async {
-            self.session.beginConfiguration()
-            self.session.sessionPreset = .hd1280x720
+            let s = self.session
+            if s.isRunning { s.stopRunning() }
+            s.beginConfiguration()
+            s.sessionPreset = .high
 
-            if let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: position),
-               let input = try? AVCaptureDeviceInput(device: device), self.session.canAddInput(input) {
-                if let old = self.videoInput { self.session.removeInput(old) }
-                self.session.addInput(input)
-                self.videoInput = input
+            // Video input (front by default; fall back to any camera).
+            if let dev = Self.camera(for: position) ?? Self.camera(for: .back),
+               let input = try? AVCaptureDeviceInput(device: dev), s.canAddInput(input) {
+                if let old = self.videoInput { s.removeInput(old) }
+                s.addInput(input); self.videoInput = input
+                do { try dev.lockForConfiguration(); if dev.isFocusModeSupported(.continuousAutoFocus) { dev.focusMode = .continuousAutoFocus }; dev.unlockForConfiguration() } catch {}
             }
-            if !self.session.outputs.contains(where: { $0 === self.photoOutput }),
-               self.session.canAddOutput(self.photoOutput) {
-                self.session.addOutput(self.photoOutput)
+            // Audio input — required so captured videos carry sound.
+            if let mic = AVCaptureDevice.default(for: .audio),
+               let input = try? AVCaptureDeviceInput(device: mic), s.canAddInput(input) {
+                if let old = self.audioInput { s.removeInput(old) }
+                s.addInput(input); self.audioInput = input
             }
-            let hasData = self.session.outputs.contains { $0 is AVCaptureVideoDataOutput }
-            if !hasData {
-                let out = AVCaptureVideoDataOutput()
-                out.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA]
-                out.alwaysDiscardsLateVideoFrames = true
-                out.setSampleBufferDelegate(self, queue: self.sessionQueue)
-                if self.session.canAddOutput(out) { self.session.addOutput(out) }
+            if !s.outputs.contains(where: { $0 === self.movieOutput }), s.canAddOutput(self.movieOutput) {
+                s.addOutput(self.movieOutput)
+                // Keep clips portrait and enable stabilization when available.
+                if let conn = self.movieOutput.connection(with: .video) {
+                    if conn.isVideoOrientationSupported { conn.videoOrientation = .portrait }
+                    if conn.isVideoStabilizationSupported { conn.preferredVideoStabilizationMode = .auto }
+                }
             }
-            self.session.commitConfiguration()
+            if !s.outputs.contains(where: { $0 === self.photoOutput }), s.canAddOutput(self.photoOutput) {
+                s.addOutput(self.photoOutput)
+            }
+            s.commitConfiguration()
+            s.startRunning()
+
             DispatchQueue.main.async {
                 if self.previewLayer == nil {
-                    let layer = AVCaptureVideoPreviewLayer(session: self.session)
+                    let layer = AVCaptureVideoPreviewLayer(session: s)
                     layer.videoGravity = .resizeAspectFill
                     self.previewLayer = layer
                 }
             }
         }
+    }
+
+    private static func camera(for position: AVCaptureDevice.Position) -> AVCaptureDevice? {
+        AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: position)
     }
 
     func startPreview() {
@@ -86,82 +95,37 @@ final class VideoCaptureSession: NSObject, ObservableObject {
     func switchCamera() {
         let current = videoInput?.device.position ?? .front
         configure(position: current == .front ? .back : .front)
-        startPreview()
     }
 
-    func startRecording(to url: URL) {
+    func startRecording(to url: URL, completion: ((URL?) -> Void)? = nil) {
         sessionQueue.async {
-            guard !self.recordingFlag else { return }
-            self.outputURL = url
-            do {
-                let writer = try AVAssetWriter(outputURL: url, fileType: .mp4)
-                let videoSettings: [String: Any] = [
-                    AVVideoCodecKey: AVVideoCodecType.h264,
-                    AVVideoWidthKey: 1280, AVVideoHeightKey: 720,
-                    AVVideoCompressionPropertiesKey: [
-                        AVVideoAverageBitRateKey: 4_000_000,
-                        AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel,
-                    ],
-                ]
-                let vi = AVAssetWriterInput(mediaType: .video, outputSettings: videoSettings)
-                vi.expectsMediaDataInRealTime = true
-                let ai = AVAssetWriterInput(
-                    mediaType: .audio,
-                    outputSettings: [
-                        AVFormatIDKey: kAudioFormatMPEG4AAC,
-                        AVSampleRateKey: 44100, AVNumberOfChannelsKey: 2,
-                        AVEncoderBitRateKey: 128_000,
-                    ]
-                )
-                ai.expectsMediaDataInRealTime = true
-                let adaptor = AVAssetWriterInputPixelBufferAdaptor(
-                    assetWriterInput: vi,
-                    sourcePixelBufferAttributes: [
-                        kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
-                    ]
-                )
-                if writer.canAdd(vi) { writer.add(vi) }
-                if writer.canAdd(ai) { writer.add(ai) }
-                writer.startWriting()
-                self.assetWriter = writer
-                self.videoWriterInput = vi
-                self.audioWriterInput = ai
-                self.adaptor = adaptor
-                self.startMediaTime = .zero
-                self.sessionStart = Date()
-                self.recordingFlag = true
-                self.recording = true
-                let start = self.sessionStart
-                DispatchQueue.main.async {
-                    self.recordedDuration = 0
-                    self.isRecording = true
-                    self.timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
-                        DispatchQueue.main.async { self.recordedDuration = Date().timeIntervalSince(start) }
-                    }
+            guard !self.recording else { completion?(nil); return }
+            try? FileManager.default.removeItem(at: url)
+            self.recordingCompletion = completion
+            self.recording = true
+            self.recordStart = Date()
+            self.movieOutput.startRecording(to: url, recordingDelegate: self)
+            DispatchQueue.main.async {
+                self.recordedDuration = 0
+                self.isRecording = true
+                self.timer?.invalidate()
+                self.timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
+                    guard let self else { return }
+                    let d = Date().timeIntervalSince(self.recordStart)
+                    DispatchQueue.main.async { self.recordedDuration = d }
                 }
-            } catch {
-                DispatchQueue.main.async { self.errorMessage = error.localizedDescription }
             }
         }
     }
 
-    func stopRecording(completion: @escaping (URL?) -> Void) {
+    func stopRecording() {
         sessionQueue.async {
-            guard self.recordingFlag else { DispatchQueue.main.async { completion(nil) }; return }
-            self.recordingFlag = false
+            guard self.recording else { return }
             self.recording = false
-            let writer = self.assetWriter
-            let vi = self.videoWriterInput
-            let ai = self.audioWriterInput
-            let out = self.outputURL
+            self.movieOutput.stopRecording()
             DispatchQueue.main.async {
                 self.timer?.invalidate(); self.timer = nil
                 self.isRecording = false
-            }
-            vi?.markAsFinished()
-            ai?.markAsFinished()
-            writer?.finishWriting {
-                DispatchQueue.main.async { completion(out) }
             }
         }
     }
@@ -171,7 +135,22 @@ final class VideoCaptureSession: NSObject, ObservableObject {
         let settings = AVCapturePhotoSettings()
         sessionQueue.async { self.photoOutput.capturePhoto(with: settings, delegate: self) }
     }
+}
 
+extension VideoCaptureSession: AVCaptureFileOutputRecordingDelegate {
+    func fileOutput(
+        _ output: AVCaptureFileOutput,
+        didFinishRecordingTo outputFileURL: URL,
+        from connections: [AVCaptureConnection],
+        error: Error?
+    ) {
+        let ok = error == nil
+        DispatchQueue.main.async {
+            self.recordedDuration = Date().timeIntervalSince(self.recordStart)
+            self.recordingCompletion?(ok ? outputFileURL : nil)
+            self.recordingCompletion = nil
+        }
+    }
 }
 
 extension VideoCaptureSession: AVCapturePhotoCaptureDelegate {
@@ -184,31 +163,6 @@ extension VideoCaptureSession: AVCapturePhotoCaptureDelegate {
         DispatchQueue.main.async {
             self.stillCompletion?(data)
             self.stillCompletion = nil
-        }
-    }
-}
-
-extension VideoCaptureSession: AVCaptureVideoDataOutputSampleBufferDelegate {
-    func captureOutput(
-        _ output: AVCaptureOutput,
-        didOutput sampleBuffer: CMSampleBuffer,
-        from connection: AVCaptureConnection
-    ) {
-        guard recordingFlag, let writer = assetWriter, writer.status == .writing else { return }
-        let pts = CMSampleBufferGetPresentationTimeStamp(sampleBuffer)
-        if startMediaTime == .zero { startMediaTime = pts }
-        let relative = CMTimeSubtract(pts, startMediaTime)
-
-        if let desc = sampleBuffer.formatDescription {
-            let mt = desc.mediaType
-            if mt == .video {
-                guard let pixel = CMSampleBufferGetImageBuffer(sampleBuffer),
-                      let input = videoWriterInput, input.isReadyForMoreMediaData else { return }
-                adaptor?.append(pixel, withPresentationTime: relative)
-            } else if mt == .audio {
-                guard let input = audioWriterInput, input.isReadyForMoreMediaData else { return }
-                _ = input.append(sampleBuffer)
-            }
         }
     }
 }
@@ -231,7 +185,7 @@ final class VideoPipeline {
     /// TTS track, then encrypts the result into the album and produces an
     /// encrypted thumbnail. Returns the created MediaAsset.
     func finalize(
-        rawURL: URL,
+        rawURLs: [URL],
         albumID: String,
         checkItemID: String?,
         captions: [String],
@@ -241,7 +195,7 @@ final class VideoPipeline {
         let assetID = UUID().uuidString
         let plainName = "final-\(assetID).mp4"
         let plainURL = storage.tempURL(for: plainName)
-        try await compose(rawURL: rawURL, captions: captions, audioURL: audioURL, to: plainURL)
+        try await compose(rawURLs: rawURLs, captions: captions, audioURL: audioURL, to: plainURL)
 
         guard let key = try crypto.albumKey(for: albumID) else { throw PipelineError.compositionFailed }
 
@@ -257,7 +211,7 @@ final class VideoPipeline {
             thumbName = name
         }
         if let a = audioURL { try? FileManager.default.removeItem(at: a) }
-        try? FileManager.default.removeItem(at: rawURL)
+        for u in rawURLs { crypto.secureWipe(u) }
 
         return MediaAsset(
             id: assetID, albumID: albumID, kind: .video,
@@ -268,19 +222,37 @@ final class VideoPipeline {
     }
 
     private func compose(
-        rawURL: URL, captions: [String], audioURL: URL?, to output: URL
+        rawURLs: [URL], captions: [String], audioURL: URL?, to output: URL
     ) async throws {
-        let source = AVAsset(url: rawURL)
-        guard let videoTrack = source.tracks(withMediaType: .video).first else { throw PipelineError.noVideoTrack }
+        guard !rawURLs.isEmpty else { throw PipelineError.noVideoTrack }
+        let sources = rawURLs.map { AVAsset(url: $0) }
+        let videoTracks = sources.compactMap { $0.tracks(withMediaType: .video).first }
+        guard let firstTrack = videoTracks.first else { throw PipelineError.noVideoTrack }
 
         let composition = AVMutableComposition()
         guard let compVideo = composition.addMutableTrack(
             withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid
         ) else { throw PipelineError.compositionFailed }
-        try compVideo.insertTimeRange(
-            CMTimeRange(start: .zero, duration: videoTrack.timeRange.duration),
-            of: videoTrack, at: .zero
-        )
+
+        // Append each segment in order; capture its audio track too.
+        var cursor = CMTime.zero
+        for (i, source) in sources.enumerated() {
+            guard i < videoTracks.count else { break }
+            let track = videoTracks[i]
+            let range = CMTimeRange(start: .zero, duration: track.timeRange.duration)
+            try compVideo.insertTimeRange(range, of: track, at: cursor)
+            if let a = source.tracks(withMediaType: .audio).first,
+               let compA = composition.addMutableTrack(
+                   withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid
+               ) {
+                try? compA.insertTimeRange(
+                    CMTimeRange(start: .zero, duration: min(a.timeRange.duration, range.duration)),
+                    of: a, at: cursor
+                )
+            }
+            cursor = CMTimeAdd(cursor, range.duration)
+        }
+        let videoTrack = firstTrack
 
         if let audioURL, let ttsAsset = try? AVAsset(url: audioURL),
            let ttsTrack = ttsAsset.tracks(withMediaType: .audio).first,

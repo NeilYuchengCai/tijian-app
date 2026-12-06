@@ -7,50 +7,43 @@ struct CameraLayer: UIViewRepresentable {
 
     final class HostView: UIView {
         weak var session: VideoCaptureSession?
-        private var attachedLayer: AVCaptureVideoPreviewLayer?
-        private var displayLink: CADisplayLink?
+        private var attached: AVCaptureVideoPreviewLayer?
+        private var link: CADisplayLink?
 
         override func layoutSubviews() {
             super.layoutSubviews()
-            attachIfNeeded()
-            attachedLayer?.frame = bounds
+            attach(); attached?.frame = bounds
         }
 
-        func attachIfNeeded() {
-            guard attachedLayer == nil, let layer = session?.previewLayer else { return }
+        func attach() {
+            guard attached == nil, let layer = session?.previewLayer else { return }
             layer.frame = bounds
-            layer.videoGravity = .resizeAspectFill
             self.layer.insertSublayer(layer, at: 0)
-            attachedLayer = layer
+            attached = layer
         }
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
             if window != nil {
-                attachIfNeeded()
-                displayLink = CADisplayLink(target: self, selector: #selector(tick))
-                displayLink?.add(to: .main, forMode: .common)
+                attach()
+                link = CADisplayLink(target: self, selector: #selector(tick))
+                link?.add(to: .main, forMode: .common)
             } else {
-                displayLink?.invalidate(); displayLink = nil
+                link?.invalidate(); link = nil
             }
         }
 
-        @objc private func tick() { attachIfNeeded(); attachedLayer?.frame = bounds }
+        @objc private func tick() { attach(); attached?.frame = bounds }
     }
 
     func makeUIView(context: Context) -> HostView {
-        let v = HostView()
-        v.backgroundColor = .black
-        v.session = session
-        return v
+        let v = HostView(); v.backgroundColor = .black; v.session = session; return v
     }
-
-    func updateUIView(_ uiView: HostView, context: Context) {
-        uiView.session = session
-        uiView.attachIfNeeded()
-    }
+    func updateUIView(_ v: HostView, context: Context) { v.session = session; v.attach() }
 }
 
+/// Fullscreen capture with multi-segment recording. The user may record any
+/// number of clips; they are composed into one encrypted media asset on finish.
 struct CaptureView: View {
     @ObservedObject var capture: VideoCaptureSession
     let title: String
@@ -63,150 +56,168 @@ struct CaptureView: View {
     let onCancel: () -> Void
 
     @StateObject private var guidance = GuidanceManager.shared
-    @State private var phase: Phase = .ready
-    @State private var recordedURL: URL?
-    @State private var segment = 1
-    @State private var accumulated: TimeInterval = 0
-    @State private var showCancelConfirm = false
-    @State private var guidanceTimers: [Timer] = []
+    @State private var segments: [URL] = []
+    @State private var showCancel = false
+    @State private var showFinish = false
+    @State private var status = ""
+    @State private var timers: [Timer] = []
+    @State private var errorMessage = ""
 
-    enum Phase { case ready, recording, reviewing }
-
-    private var progress: Double {
-        min(1, (accumulated + capture.recordedDuration) / Double(max(1, minSeconds)))
-    }
+    private var recordedSeconds: Int { Int(capture.recordedDuration) }
 
     var body: some View {
         ZStack {
-            Theme.bg.ignoresSafeArea()
-            VStack(spacing: 0) {
-                header
-                CameraLayer(session: capture)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .clipShape(RoundedRectangle(cornerRadius: 18))
-                    .padding(.horizontal, 16)
+            Color.black.ignoresSafeArea()
+            CameraLayer(session: capture).ignoresSafeArea()
 
-                VStack(spacing: 12) {
-                    Text(instruction)
-                        .font(.system(size: 15)).foregroundColor(Theme.text2)
-                        .multilineTextAlignment(.center).padding(.horizontal)
-
-                    if phase == .recording {
-                        ProgressView(value: progress).tint(Theme.accent)
-                        Text("已录制 \(Int(accumulated + capture.recordedDuration))s / 至少 \(minSeconds)s")
-                            .font(.caption).foregroundColor(Theme.text2)
+            VStack {
+                HStack {
+                    Button { showCancel = true } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.title).foregroundColor(.white).shadow(radius: 3)
                     }
-                    controls
+                    Spacer()
+                    Text(title).font(.subheadline.bold()).foregroundColor(.white)
+                        .shadow(radius: 3).lineLimit(1)
+                    Spacer()
+                    Button { capture.switchCamera() } label: {
+                        Image(systemName: "camera.rotate.fill")
+                            .font(.title2).foregroundColor(.white).shadow(radius: 3)
+                    }
                 }
-                .padding(.vertical, 18)
+                .padding(.horizontal, 20).padding(.top, 12)
+
+                Spacer()
+
+                VStack(spacing: 10) {
+                    if !errorMessage.isEmpty {
+                        Text(errorMessage).font(.caption).foregroundColor(.red)
+                            .padding(8).background(.black.opacity(0.6))
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                    }
+                    Text(instruction)
+                        .font(.system(size: 14)).foregroundColor(.white)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 18).padding(.vertical, 10)
+                        .background(.black.opacity(0.55))
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+
+                    if capture.isRecording {
+                        HStack(spacing: 8) {
+                            Circle().fill(Color.red).frame(width: 10, height: 10)
+                            Text("本段 \(recordedSeconds)s · 已存 \(segments.count) 段")
+                                .font(.caption).foregroundColor(.white)
+                        }
+                        .padding(.horizontal, 12).padding(.vertical, 6)
+                        .background(.black.opacity(0.55)).clipShape(Capsule())
+                    } else if !segments.isEmpty {
+                        Text("已录制 \(segments.count) 段 · 可继续补拍或完成")
+                            .font(.caption).foregroundColor(.white)
+                            .padding(8).background(.black.opacity(0.55)).clipShape(Capsule())
+                    }
+
+                    HStack(spacing: 16) {
+                        if capture.isRecording {
+                            Button { stopSegment() } label: {
+                                Label("结束本段", systemImage: "stop.circle.fill")
+                                    .font(.system(size: 16, weight: .semibold)).foregroundColor(.white)
+                                    .padding(.horizontal, 24).padding(.vertical, 12)
+                                    .background(Color.red.opacity(0.85)).clipShape(Capsule())
+                            }
+                        } else {
+                            Button { startSegment() } label: {
+                                Label("开始拍摄", systemImage: "record.circle")
+                                    .font(.system(size: 16, weight: .semibold)).foregroundColor(.white)
+                                    .padding(.horizontal, 24).padding(.vertical, 12)
+                                    .background(Theme.accent).clipShape(Capsule())
+                            }
+                            if !segments.isEmpty {
+                                Button { showFinish = true } label: {
+                                    Label("完成", systemImage: "checkmark.circle.fill")
+                                        .font(.system(size: 16, weight: .semibold)).foregroundColor(.white)
+                                        .padding(.horizontal, 20).padding(.vertical, 12)
+                                        .background(Theme.success).clipShape(Capsule())
+                                }
+                            }
+                        }
+                    }
+                }
+                .padding(.bottom, 24)
             }
         }
+        .alert("放弃本次拍摄？", isPresented: $showCancel) {
+            Button("继续拍摄", role: .cancel) {}
+            Button("放弃", role: .destructive) { cancelAll() }
+        }
+        .alert("结束并生成加密视频？", isPresented: $showFinish) {
+            Button("继续补拍", role: .cancel) {}
+            Button("完成并保存") { finish() }
+        } message: {
+            Text("将把已录制的 \(segments.count) 段合并为一段，烧录引导字幕、混入语音，加密存入本机。")
+        }
+        .alert("处理状态", isPresented: Binding(get: { !status.isEmpty }, set: { if !$0 { status = "" } })) {
+            Button("知道了") {}
+        } message: { Text(status) }
         .onAppear {
             capture.configure()
             capture.startPreview()
             guidance.speak(instruction)
         }
         .onDisappear {
-            guidanceTimers.forEach { $0.invalidate() }
+            timers.forEach { $0.invalidate() }
             capture.stopPreview()
             guidance.stop()
-        }
-        .alert("放弃本次拍摄？", isPresented: $showCancelConfirm) {
-            Button("继续拍摄", role: .cancel) {}
-            Button("放弃", role: .destructive) { cancel() }
-        }
-    }
-
-    private var header: some View {
-        HStack {
-            Button { showCancelConfirm = true } label: {
-                Image(systemName: "xmark").font(.title3).foregroundColor(Theme.text)
-            }
-            Spacer()
-            Text(title).font(.headline).foregroundColor(Theme.text)
-            Spacer()
-            Button { capture.switchCamera() } label: {
-                Image(systemName: "camera.rotate").font(.title3).foregroundColor(Theme.text)
-            }
-        }
-        .padding(16)
-    }
-
-    @ViewBuilder
-    private var controls: some View {
-        switch phase {
-        case .ready:
-            Button { startSegment() } label: {
-                Label("开始拍摄", systemImage: "record.circle").primaryButton()
-            }.padding(.horizontal, 24)
-        case .recording:
-            Button {
-                guidance.speak("本段拍摄完成，请按提示继续")
-                guidanceTimers.forEach { $0.invalidate() }
-                guidanceTimers.removeAll()
-                capture.stopRecording { url in
-                    guard let url else { return }
-                    accumulated += capture.recordedDuration
-                    recordedURL = url
-                    if accumulated >= Double(minSeconds) { finish() } else { phase = .reviewing }
-                }
-            } label: {
-                Label("结束本段", systemImage: "stop.circle.fill")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity, minHeight: 52)
-                    .background(Theme.danger)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
-            }.padding(.horizontal, 24)
-        case .reviewing:
-            VStack(spacing: 12) {
-                Text("本段不足 \(minSeconds) 秒，将进入补拍")
-                    .font(.subheadline).foregroundColor(Theme.text2)
-                Button {
-                    segment += 1
-                    guidance.speak("请补拍第 \(segment) 段，从当前动作继续")
-                    phase = .ready
-                } label: {
-                    Label("补拍第 \(segment) 段", systemImage: "arrow.clockwise.circle").primaryButton()
-                }.padding(.horizontal, 24)
-                Button("使用已拍部分完成") { finish() }
-                    .font(.footnote).foregroundColor(Theme.text2)
-            }
         }
     }
 
     private func startSegment() {
+        errorMessage = ""
         guidance.speak(captions.first ?? instruction)
-        let temp = StorageManager.shared.tempURL(for: "raw-\(UUID().uuidString).mp4")
-        capture.startRecording(to: temp)
-        phase = .recording
-
-        for (i, line) in captions.dropFirst().enumerated() {
-            let t = Timer.scheduledTimer(withTimeInterval: Double((i + 1) * 12), repeats: false) { _ in
-                if phase == .recording { guidance.speak(line) }
+        let url = StorageManager.shared.tempURL(for: "seg-\(UUID().uuidString).mov")
+        capture.startRecording(to: url) { [weak self] result in
+            guard let self else { return }
+            if let u = result {
+                self.segments.append(u)
+                self.guidance.speak("本段拍摄完成，可继续补拍或点击完成")
+            } else {
+                self.errorMessage = "本段录制失败，请重试"
             }
-            guidanceTimers.append(t)
+        }
+        for (i, line) in captions.dropFirst().enumerated() {
+            let t = Timer.scheduledTimer(withTimeInterval: Double((i + 1) * 12), repeats: false) { [weak self] _ in
+                guard let self, self.capture.isRecording else { return }
+                self.guidance.speak(line)
+            }
+            timers.append(t)
         }
     }
 
+    private func stopSegment() {
+        timers.forEach { $0.invalidate() }; timers.removeAll()
+        capture.stopRecording()
+    }
+
+    private func cancelAll() {
+        if capture.isRecording { capture.stopRecording() }
+        for u in segments { CryptoManager.shared.secureWipe(u) }
+        onCancel()
+    }
+
     private func finish() {
-        guard let url = recordedURL else { return }
+        guard !segments.isEmpty else { return }
+        let clips = segments
         Task {
             let tts = await GuidanceManager.shared.synthesizeToFile(lines: captions, name: "cap")
             do {
                 let asset = try await VideoPipeline.shared.finalize(
-                    rawURL: url, albumID: albumID, checkItemID: checkItemID,
-                    captions: captions, audioURL: tts, duration: accumulated
+                    rawURLs: clips, albumID: albumID, checkItemID: checkItemID,
+                    captions: captions, audioURL: tts,
+                    duration: Double(minSeconds)
                 )
                 await MainActor.run { onComplete(asset) }
             } catch {
-                await MainActor.run { guidance.speak("视频处理失败，请重试") }
+                await MainActor.run { status = "视频处理失败：\(error.localizedDescription)" }
             }
         }
-    }
-
-    private func cancel() {
-        if recordedURL != nil { CryptoManager.shared.secureWipe(recordedURL!) }
-        onCancel()
     }
 }
