@@ -1,8 +1,0 @@
-name: Test Mac
-on: workflow_dispatch
-jobs:
-  testmac:
-    runs-on: macos-latest
-    steps:
-      - run: echo "MAC_RUNNER_WORKING"
-      - run: xcodebuild -version || true
