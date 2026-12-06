@@ -60,7 +60,7 @@ TijianApp/
 
 ## 五、IPA 交付与侧载（已云编译）
 
-`TijianApp-unsigned.ipa` 由 GitHub Actions 的 macOS 云主机编译产出（未签名 ad-hoc），已验证结构完整（含 Mach-O 可执行文件、Info.plist、权限声明）。仓库：`https://github.com/NeilYuchengCai/tijian-app`（Actions 工作流 `build-ipa.yml`，push 或手动 dispatch 会重新编译 IPA）。
+`TijianApp-unsigned.ipa` 由 GitHub Actions 的 macOS 云主机编译产出（未签名 ad-hoc），已验证结构完整（含 Mach-O 可执行文件、Info.plist、权限声明、AppIcon 图标）。图标为深色渐变隐私盾牌 + 医疗十字 + 锁形，源文件 `TijianApp/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png`（可用 `gen_icon.py` 重新生成）。包内除图标外没有任何预置图片/视频。仓库：`https://github.com/NeilYuchengCai/tijian-app`（Actions 工作流 `build-ipa.yml`，push 或手动 dispatch 会重新编译 IPA）。
 
 侧载步骤（未签名 IPA 需重签名）：
 1. Mac 或 Windows 安装 Sideloadly（Windows 需 iTunes）。
