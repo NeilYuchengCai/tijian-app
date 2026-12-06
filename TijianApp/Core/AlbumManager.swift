@@ -122,6 +122,12 @@ final class AlbumManager: ObservableObject {
 
     func saveAsset(_ asset: MediaAsset) {
         try? storage.saveCodable(asset, as: "asset.\(asset.id)", albumID: asset.albumID)
+        // Keep the album index in sync: an asset that is saved must be countable.
+        if let i = albums.firstIndex(where: { $0.id == asset.albumID }),
+           !albums[i].assetIDs.contains(asset.id) {
+            albums[i].assetIDs.append(asset.id)
+            persist()
+        }
     }
 
     func sessions(in albumID: String) -> [ExamSession] {

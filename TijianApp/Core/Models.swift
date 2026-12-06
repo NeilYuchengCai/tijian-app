@@ -130,6 +130,7 @@ struct ReportEntry: Codable, Identifiable {
     var findings: String
     var recommendation: String
     var frameAssetIDs: [String]
+    var wasSelected: Bool = true   // template marker; defaults keep old data valid
 }
 
 struct ExamReport: Codable, Identifiable {

@@ -19,6 +19,8 @@ struct ReportEditorView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Text("撰写体检报告").font(.title2.bold()).foregroundColor(Theme.text)
+                    Text("已按配置生成报告模板，灰色条目为本次未勾选项目，可直接填写。")
+                        .font(.caption).foregroundColor(Theme.text2)
                     FormField(title: "报告医师", text: $author)
                     FormField(title: "总体结论（选填）", text: $summary)
 
@@ -26,9 +28,9 @@ struct ReportEditorView: View {
                         VStack(spacing: 10) {
                             Image(systemName: "doc.text.magnifyingglass")
                                 .font(.system(size: 40)).foregroundColor(Theme.text2)
-                            Text("本次检查未记录任何检查项目")
+                            Text("暂无可用检查项目模板")
                                 .font(.subheadline).foregroundColor(Theme.text)
-                            Text("受检者需在体检中心完成项目选择与检查后，此处才会出现可撰写的条目。")
+                            Text("请在配置里启用至少一项检查项目后重试。")
                                 .font(.caption).foregroundColor(Theme.text2)
                                 .multilineTextAlignment(.center)
                         }
@@ -70,12 +72,17 @@ struct ReportEditorView: View {
 
     private func setupEntries() {
         guard entries.isEmpty else { return }
-        let itemIDs = sessions.flatMap { $0.selectedItemIDs }
-        entries = itemIDs.compactMap { id in
-            guard let item = albums.config.items.first(where: { $0.id == id }) else { return nil }
-            let frames = allAssets.filter { $0.checkItemID == id && $0.kind == .photo }.prefix(3).map { $0.id }
-            return ReportEntry(id: UUID().uuidString, checkItemID: id, itemName: item.name,
-                               findings: "", recommendation: "", frameAssetIDs: Array(frames))
+        let selected = sessions.flatMap { $0.selectedItemIDs }
+        // Always render a full template from every enabled config item, even
+        // when the exam has no recorded selections/media yet. The doctor can
+        // type into any row; sessions merely pre-fill which items were chosen.
+        let templateItems = albums.config.items.filter { $0.isEnabled }
+        let source = templateItems.isEmpty ? albums.config.items : templateItems
+        entries = source.map { item in
+            let frames = allAssets.filter { $0.checkItemID == item.id && $0.kind == .photo }.prefix(3).map { $0.id }
+            return ReportEntry(id: UUID().uuidString, checkItemID: item.id, itemName: item.name,
+                               findings: "", recommendation: "", frameAssetIDs: Array(frames),
+                               wasSelected: selected.contains(item.id))
         }
         // Auto-attach identity frames: face photo + dressed + verification frames.
         guard let s = sessions.first, let info = s.personalInfo else { return }
