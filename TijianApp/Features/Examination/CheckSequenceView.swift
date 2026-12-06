@@ -121,7 +121,7 @@ struct CheckItemView: View {
             }
         }
         .onAppear {
-            GuidanceManager.shared.speak("\(item.name)检查开始。\(step?.instruction ?? "")")
+            GuidanceManager.shared.speak("系统指令：\(item.name)检查现在开始。\(step?.instruction ?? "")")
             if item.id == "surgery" { randomActions = randomSurgeryActions() }
         }
         .sheet(isPresented: $showCapture) {
@@ -150,13 +150,32 @@ struct CheckItemView: View {
     private func dismissAndAdvance() { showCapture = false; nextStep() }
     private func nextStep() { stepIndex += 1; if stepIndex < item.steps.count { GuidanceManager.shared.speak(item.steps[stepIndex].instruction) } }
 
+    /// Machine-style command pool. Each run draws a different random sequence
+    /// so the same exam never replays the same verbal commands.
     private func randomSurgeryActions() -> [String] {
         let pool = [
-            "向左转体，展示躯干旋转", "双臂前平举保持五秒", "高抬腿十次",
-            "单脚站立十秒", "缓慢深蹲五次", "闭眼原地踏步",
-            "俯卧小燕飞三次", "仰卧起坐三次", "右腿后踢腿", "双手背后交叉"
+            "系统指令 A01：向左转体 ninety 度，展示躯干旋转幅度，保持两秒。",
+            "系统指令 A02：向右转体 ninety 度，展示躯干旋转幅度，保持两秒。",
+            "系统指令 B01：双臂前平举，与肩同高，保持五秒。",
+            "系统指令 B02：双臂侧平举，掌心向下，保持五秒。",
+            "系统指令 B03：双臂上举过头，掌心相对，保持五秒。",
+            "系统指令 B04：双手背后交叉，肩胛骨后收，保持五秒。",
+            "系统指令 C01：原地高抬腿十次，膝盖抬至髋部高度。",
+            "系统指令 C02：左腿向后踢腿五次，保持躯干稳定。",
+            "系统指令 C03：右腿向后踢腿五次，保持躯干稳定。",
+            "系统指令 C04：左侧单脚站立十秒，双臂自然下垂。",
+            "系统指令 C05：右侧单脚站立十秒，双臂自然下垂。",
+            "系统指令 D01：缓慢深蹲五次，大腿与地面平行，膝盖不得内扣。",
+            "系统指令 D02：闭眼原地踏步十次，展示平衡能力。",
+            "系统指令 D03：俯卧小燕飞三次，胸腹贴床，四肢抬离床面。",
+            "系统指令 D04：仰卧起坐三次，双手抱头，动作到位。",
+            "系统指令 E01：转为开腿跪姿，胸部贴床，臀部抬高，保持。",
+            "系统指令 E02：从开腿跪姿缓慢起身，转身面向镜头站定。",
+            "系统指令 F01：双脚并拢向左侧跳跃五次，再向右侧跳跃五次。",
+            "系统指令 F02：双臂交替环绕，每侧五次，动作连续。",
+            "系统指令 F03：踮脚站立十秒，随后缓慢落下，保持平衡。",
         ]
-        return Array(pool.shuffled().prefix(6))
+        return Array(pool.shuffled().prefix(8))
     }
 }
 

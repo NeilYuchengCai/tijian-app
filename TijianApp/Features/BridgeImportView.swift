@@ -114,20 +114,15 @@ struct BridgeImportView: View {
         importing = true
         Task {
             let albumID: String
-            if targetAlbumID.isEmpty {
-                guard let s = try? albums.createSession(selectedItemIDs: []) else {
-                    await MainActor.run { status = "创建相册失败"; importing = false }; return
-                }
-                albumID = s.albumID
-            } else if albums.albums.contains(where: { $0.id == targetAlbumID }) {
+            if !targetAlbumID.isEmpty,
+               albums.albums.contains(where: { $0.id == targetAlbumID }) {
                 // E4: only import into an album that actually exists here.
                 albumID = targetAlbumID
-            } else {
-                albumID = ""
-            }
-            if albumID.isEmpty,
-               let s = try? albums.createSession(selectedItemIDs: []) {
+            } else if let s = try? albums.createSession(selectedItemIDs: []) {
                 albumID = s.albumID
+            } else {
+                await MainActor.run { status = "创建相册失败"; importing = false }
+                return
             }
             var count = 0
             for img in selected {

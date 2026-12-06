@@ -91,52 +91,56 @@ struct ItemEditorView: View {
 
     var body: some View {
         NavigationStack {
-            ZStack {
-                Theme.bg.ignoresSafeArea()
-                ScrollView {
-                    VStack(spacing: 14) {
-                        FormField(title: "项目名称", text: $item.name)
-                        FormField(title: "分类", text: $item.category)
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("检查说明").font(.caption).foregroundColor(Theme.text2)
-                            TextEditor(text: $item.summary).frame(minHeight: 80).colorScheme(.dark)
-                                .padding(8).background(Theme.surface2).clipShape(RoundedRectangle(cornerRadius: 10))
-                        }
-                        Toggle("启用该项目", isOn: $item.isEnabled).colorScheme(.dark)
-                        Toggle("需要暴露", isOn: $item.requiresNudity).colorScheme(.dark)
-                        Toggle("允许穿袜子", isOn: $item.socksPermitted).colorScheme(.dark)
+            ScrollView {
+                VStack(spacing: 14) {
+                    FormField(title: "项目名称", text: $item.name)
+                    FormField(title: "分类", text: $item.category)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("检查说明").font(.caption).foregroundColor(Theme.text2)
+                        TextEditor(text: $item.summary).frame(minHeight: 80).colorScheme(.dark)
+                            .padding(8).background(Theme.surface2).clipShape(RoundedRectangle(cornerRadius: 10))
+                    }
+                    Toggle("启用该项目", isOn: $item.isEnabled).colorScheme(.dark)
+                    Toggle("需要暴露", isOn: $item.requiresNudity).colorScheme(.dark)
+                    Toggle("允许穿袜子", isOn: $item.socksPermitted).colorScheme(.dark)
 
-                        ForEach(item.steps.indices, id: \.self) { i in
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text("步骤 \(i + 1)").font(.headline).foregroundColor(Theme.accent)
-                                FormField(title: "标题", text: $item.steps[i].title)
-                                VStack(alignment: .leading, spacing: 6) {
-                                    Text("播报与视频字幕内容").font(.caption).foregroundColor(Theme.text2)
-                                    TextEditor(text: $item.steps[i].instruction).frame(minHeight: 70).colorScheme(.dark)
-                                        .padding(8).background(Theme.surface2).clipShape(RoundedRectangle(cornerRadius: 10))
-                                }
-                                HStack {
-                                    Text("时长(秒)").font(.caption).foregroundColor(Theme.text2)
-                                    TextField("秒", value: $item.steps[i].holdSeconds, format: .number)
-                                        .textFieldStyle(.roundedBorder).keyboardType(.numberPad).frame(width: 80)
-                                    Spacer()
-                                    Toggle("拍照", isOn: $item.steps[i].requiresPhoto).colorScheme(.dark)
-                                }
+                    ForEach(item.steps.indices, id: \.self) { i in
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("步骤 \(i + 1)").font(.headline).foregroundColor(Theme.accent)
+                            FormField(title: "标题", text: $item.steps[i].title)
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text("播报与视频字幕内容").font(.caption).foregroundColor(Theme.text2)
+                                TextEditor(text: $item.steps[i].instruction).frame(minHeight: 70).colorScheme(.dark)
+                                    .padding(8).background(Theme.surface2).clipShape(RoundedRectangle(cornerRadius: 10))
                             }
-                            .padding(12).cardBackground()
+                            HStack {
+                                Text("时长(秒)").font(.caption).foregroundColor(Theme.text2)
+                                TextField("秒", value: $item.steps[i].holdSeconds, format: .number)
+                                    .textFieldStyle(.roundedBorder).keyboardType(.numberPad).frame(width: 80)
+                                Spacer()
+                                Toggle("拍照", isOn: $item.steps[i].requiresPhoto).colorScheme(.dark)
+                            }
                         }
-                        Button { item.steps.append(CheckStep(id: UUID().uuidString, title: "新步骤",
-                            instruction: "请按提示操作", holdSeconds: 60, requiresPhoto: true, photoCount: 2)) } label: {
-                            Label("新增步骤", systemImage: "plus.circle").foregroundColor(Theme.accent)
-                        }
-                    }.padding(20)
+                        .padding(12).cardBackground()
+                    }
+                    Button { item.steps.append(CheckStep(id: UUID().uuidString, title: "新步骤",
+                        instruction: "请按提示操作", holdSeconds: 60, requiresPhoto: true, photoCount: 2)) } label: {
+                        Label("新增步骤", systemImage: "plus.circle").foregroundColor(Theme.accent)
+                    }
                 }
+                .padding(20)
             }
+            .background(Theme.bg)
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle("编辑项目")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("保存") { onSave(item); dismiss() }
+                }
+                ToolbarItem(placement: .keyboard) {
+                    Button("完成") { UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil) }
+                        .foregroundColor(Theme.accent)
                 }
             }
         }

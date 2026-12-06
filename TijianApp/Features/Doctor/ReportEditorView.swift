@@ -22,6 +22,20 @@ struct ReportEditorView: View {
                     FormField(title: "报告医师", text: $author)
                     FormField(title: "总体结论（选填）", text: $summary)
 
+                    if entries.isEmpty {
+                        VStack(spacing: 10) {
+                            Image(systemName: "doc.text.magnifyingglass")
+                                .font(.system(size: 40)).foregroundColor(Theme.text2)
+                            Text("本次检查未记录任何检查项目")
+                                .font(.subheadline).foregroundColor(Theme.text)
+                            Text("受检者需在体检中心完成项目选择与检查后，此处才会出现可撰写的条目。")
+                                .font(.caption).foregroundColor(Theme.text2)
+                                .multilineTextAlignment(.center)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(24).cardBackground()
+                    }
+
                     ForEach(entries.indices, id: \.self) { i in
                         EntryEditor(
                             entry: $entries[i],

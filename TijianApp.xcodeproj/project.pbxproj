@@ -11,6 +11,7 @@
 		FAF2AB9DDEC85119BBD2CB6F /* AlbumManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 411E438C75E85AD09BBBE230 /* AlbumManager.swift */; };
 		A0FA7D006DE35E6DB38F6228 /* AuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34828E5D86305EDABAFFE692 /* AuthManager.swift */; };
 		577D02E51B2D5A00A83F8802 /* BridgePort.swift in Sources */ = {isa = PBXBuildFile; fileRef = C07B29D720D454289992F036 /* BridgePort.swift */; };
+		3D0697DF0C4657E1AA38E219 /* BundledConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B46D5C269B15FC68122BAE9 /* BundledConfig.swift */; };
 		EC5D0DAE5E1C5059A338FC91 /* CryptoManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 289EF12F68C65F3883E7F68D /* CryptoManager.swift */; };
 		BC581F0E87E65F91B51BEB64 /* DefaultConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45F11A4E5605532EA8DD0B87 /* DefaultConfig.swift */; };
 		C50FE4D8429B52FC9AD00782 /* EncryptedResourceLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E81AEF6138254D1939896D2 /* EncryptedResourceLoader.swift */; };
@@ -52,6 +53,7 @@
 		B4E45B8D90C25CFBB00925F0 /* ShareSheetBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11A3F334F62558E692AAB84F /* ShareSheetBridge.swift */; };
 		4B2377EEFC8850CBA5C16376 /* Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 769A9239EC6359DC83BFBDA6 /* Info.plist */; };
 		5755978C2FFB5B6B8EEBB6D4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A128FD0FE53255DCB5639A17 /* Assets.xcassets */; };
+		8A1660CEC1D45E52A3463FAC /* doctor-config.json in Resources */ = {isa = PBXBuildFile; fileRef = E6386CA873D65F1E8E4ED28B /* doctor-config.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -59,6 +61,7 @@
 		411E438C75E85AD09BBBE230 /* AlbumManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AlbumManager.swift"; sourceTree = "<group>"; };
 		34828E5D86305EDABAFFE692 /* AuthManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AuthManager.swift"; sourceTree = "<group>"; };
 		C07B29D720D454289992F036 /* BridgePort.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BridgePort.swift"; sourceTree = "<group>"; };
+		4B46D5C269B15FC68122BAE9 /* BundledConfig.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BundledConfig.swift"; sourceTree = "<group>"; };
 		289EF12F68C65F3883E7F68D /* CryptoManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CryptoManager.swift"; sourceTree = "<group>"; };
 		45F11A4E5605532EA8DD0B87 /* DefaultConfig.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DefaultConfig.swift"; sourceTree = "<group>"; };
 		9E81AEF6138254D1939896D2 /* EncryptedResourceLoader.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EncryptedResourceLoader.swift"; sourceTree = "<group>"; };
@@ -102,6 +105,7 @@
 		769A9239EC6359DC83BFBDA6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		FF12D99E876A5BA2B69B4345 /* TijianApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TijianApp.entitlements; sourceTree = "<group>"; };
 		A128FD0FE53255DCB5639A17 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		E6386CA873D65F1E8E4ED28B /* doctor-config.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = doctor-config.json; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -136,6 +140,7 @@
 			children = (
 				769A9239EC6359DC83BFBDA6 /* Info.plist */,
 				A128FD0FE53255DCB5639A17 /* Assets.xcassets */,
+				E6386CA873D65F1E8E4ED28B /* doctor-config.json */,
 				FF12D99E876A5BA2B69B4345 /* TijianApp.entitlements */,
 				7437365259AB598996CC259E /* Core */,
 				FAED1EE02D1D5550A761738C /* Features */,
@@ -150,6 +155,7 @@
 				411E438C75E85AD09BBBE230 /* AlbumManager.swift */,
 				34828E5D86305EDABAFFE692 /* AuthManager.swift */,
 				C07B29D720D454289992F036 /* BridgePort.swift */,
+				4B46D5C269B15FC68122BAE9 /* BundledConfig.swift */,
 				289EF12F68C65F3883E7F68D /* CryptoManager.swift */,
 				45F11A4E5605532EA8DD0B87 /* DefaultConfig.swift */,
 				9E81AEF6138254D1939896D2 /* EncryptedResourceLoader.swift */,
@@ -291,6 +297,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				5755978C2FFB5B6B8EEBB6D4 /* Assets.xcassets in Resources */,
+				8A1660CEC1D45E52A3463FAC /* doctor-config.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -305,6 +312,7 @@
 				FAF2AB9DDEC85119BBD2CB6F /* in Sources */,
 				A0FA7D006DE35E6DB38F6228 /* in Sources */,
 				577D02E51B2D5A00A83F8802 /* in Sources */,
+				3D0697DF0C4657E1AA38E219 /* in Sources */,
 				EC5D0DAE5E1C5059A338FC91 /* in Sources */,
 				BC581F0E87E65F91B51BEB64 /* in Sources */,
 				C50FE4D8429B52FC9AD00782 /* in Sources */,

@@ -16,6 +16,21 @@ enum ExamStep: Int, CaseIterable {
         case .awaiting: return "等待确认"
         }
     }
+
+    init(for status: ExamStatus) {
+        switch status {
+        case .itemSelection: self = .selection
+        case .consent: self = .consent
+        case .signature: self = .signature
+        case .personalInfo: self = .personalInfo
+        case .verification: self = .verification
+        case .dressing, .waiting: self = .dressing
+        case .undressing: self = .undressing
+        case .inProgress: self = .checks
+        case .awaitingDoctor: self = .awaiting
+        case .completed, .cancelled: self = .selection
+        }
+    }
 }
 
 struct ExamCoordinatorView: View {
@@ -26,6 +41,7 @@ struct ExamCoordinatorView: View {
     @State private var checkedItems: [String] = []
     @State private var capturedAssets: [String] = []
     @State private var showResume = false
+    @State private var unfinished: ExamSession?
 
     var body: some View {
         ZStack {
@@ -33,8 +49,12 @@ struct ExamCoordinatorView: View {
             if let s = session {
                 content(s)
             } else {
-                ExamLandingView(startNew: startNew, showResume: $showResume)
-                    .onAppear { showResume = albums.sessions.values.contains { $0.status != .cancelled && !$0.doctorConfirmed } }
+                ExamLandingView(
+                    startNew: startNew,
+                    resume: resumeSession,
+                    unfinished: unfinished
+                )
+                .onAppear { refreshUnfinished() }
             }
         }
     }
@@ -104,6 +124,24 @@ struct ExamCoordinatorView: View {
         .padding(.horizontal, 20).padding(.top, 12)
     }
 
+    /// Latest session that is not cancelled and not yet confirmed by the doctor.
+    private func refreshUnfinished() {
+        unfinished = albums.sessions.values
+            .filter { $0.status != .cancelled && !$0.doctorConfirmed && $0.status != .completed }
+            .sorted { $0.startTime > $1.startTime }
+            .first
+    }
+
+    /// Restore the exact step from persisted status so the user can continue.
+    private func resumeSession() {
+        guard let s = unfinished else { return }
+        session = s
+        selected = Set(s.selectedItemIDs)
+        checkedItems = []
+        step = ExamStep(for: s.status)
+        GuidanceManager.shared.speak("已恢复上次未完成的体检，当前环节：\(step.title)")
+    }
+
     private func startNew() {
         do {
             let s = try albums.createSession(selectedItemIDs: [])
@@ -126,31 +164,51 @@ struct ExamCoordinatorView: View {
 
 struct ExamLandingView: View {
     let startNew: () -> Void
-    @Binding var showResume: Bool
+    let resume: () -> Void
+    let unfinished: ExamSession?
 
     var body: some View {
-        VStack(spacing: 24) {
-            Spacer()
-            Image(systemName: "stethoscope.circle.fill")
-                .font(.system(size: 72)).foregroundColor(Theme.accent)
-            Text("体检中心").font(.largeTitle.bold()).foregroundColor(Theme.text)
-            Text("全程语音引导 · 单人独立完成 · 影像本机加密")
-                .font(.subheadline).foregroundColor(Theme.text2)
+        ScrollView {
+            VStack(spacing: 20) {
+                Spacer(minLength: 24)
+                Image(systemName: "stethoscope.circle.fill")
+                    .font(.system(size: 72)).foregroundColor(Theme.accent)
+                Text("体检中心").font(.largeTitle.bold()).foregroundColor(Theme.text)
+                Text("全程语音引导 · 单人独立完成 · 影像本机加密")
+                    .font(.subheadline).foregroundColor(Theme.text2)
 
-            VStack(spacing: 12) {
-                Label("勾选项目 → 知情同意 → 签名确认", systemImage: "checkmark.circle")
-                Label("个人信息 → 真人验证 → 脱衣记录", systemImage: "checkmark.circle")
-                Label("逐项检查（语音报动作 + 时长校验）", systemImage: "checkmark.circle")
-                Label("完成后等待医生工作站确认", systemImage: "checkmark.circle")
+                if let s = unfinished {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack {
+                            Image(systemName: "arrow.clockwise.circle.fill")
+                                .foregroundColor(Theme.accent2)
+                            Text("存在未完成的体检").font(.headline).foregroundColor(Theme.text)
+                        }
+                        Text("开始于 \(s.startTime.formatted()) · 当前环节：\(ExamStep(for: s.status).title)")
+                            .font(.caption).foregroundColor(Theme.text2)
+                        Button(action: resume) {
+                            Text("继续未完成的体检").primaryButton()
+                        }
+                    }
+                    .padding(16).background(Theme.surface2)
+                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                    .accessibilityLabel("继续未完成的体检")
+                }
+
+                VStack(spacing: 12) {
+                    Label("勾选项目 → 知情同意 → 签名确认", systemImage: "checkmark.circle")
+                    Label("个人信息 → 真人验证 → 脱衣记录", systemImage: "checkmark.circle")
+                    Label("逐项检查（语音报动作 + 时长校验）", systemImage: "checkmark.circle")
+                    Label("完成后等待医生工作站确认", systemImage: "checkmark.circle")
+                }
+                .font(.footnote).foregroundColor(Theme.text2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding().cardBackground()
+
+                Button(action: startNew) { Text("开始新的体检").primaryButton() }
+                Spacer(minLength: 24)
             }
-            .font(.footnote).foregroundColor(Theme.text2)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding().cardBackground()
-
-            Button(action: startNew) { Text("开始新的体检").primaryButton() }
-            if showResume { Text("提示：存在未完成的体检，可在医生工作站查看").font(.caption).foregroundColor(Theme.text2) }
-            Spacer()
+            .padding(28)
         }
-        .padding(28)
     }
 }

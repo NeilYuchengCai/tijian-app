@@ -9,8 +9,10 @@
 App 医生端「配置 → 联网备份」里填：
     http://<笔记本局域网IP>:8787/sync
 
-只接收元数据（配置、相册、会话、报告索引）与被主密钥包裹的相册密钥，
-不接收任何影像明文。若以后需要连影像一起备份，可在此基础上加上传接口。
+只接收元数据（配置、相册、会话、报告索引），不接收影像明文、不接收密钥。
+
+医生对检查项目的修改会随备份写回项目资源文件（用 --project-config 指定），
+下次重新编译 IPA 时这些修改会作为内置默认配置，换新设备也不会丢。
 """
 import argparse
 import json
@@ -21,6 +23,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 class Handler(BaseHTTPRequestHandler):
     out_dir = "./backup"
+    project_config = None  # absolute path to bundled doctor-config.json, if set
 
     def do_GET(self):
         if self.path.startswith("/health"):
@@ -53,6 +56,18 @@ class Handler(BaseHTTPRequestHandler):
             # Pretty-print the full packet.
             with open(os.path.join(folder, f"sync-{stamp}.json"), "w", encoding="utf-8") as f:
                 json.dump(packet, f, ensure_ascii=False, indent=2)
+
+            # Write the doctor's config back into the Xcode project as a bundled
+            # resource, so a rebuilt IPA starts with these edits even on a new
+            # device. The app still prefers its sandbox copy at runtime.
+            if Handler.project_config and cfg and cfg.get("items"):
+                try:
+                    os.makedirs(os.path.dirname(Handler.project_config), exist_ok=True)
+                    with open(Handler.project_config, "w", encoding="utf-8") as cf:
+                        json.dump(cfg, cf, ensure_ascii=False, indent=2)
+                    print(f"[OK] config written back to {Handler.project_config}")
+                except Exception as ce:
+                    print(f"[WARN] config write-back failed: {ce}")
 
             # Append a human-readable change log.
             p = packet.get("packet", {})
@@ -89,8 +104,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8787)
     ap.add_argument("--out", default="./backup")
+    ap.add_argument("--project-config", default=None,
+                    help="path to bundle resource TijianApp/doctor-config.json; writes doctor edits here")
     args = ap.parse_args()
     Handler.out_dir = os.path.abspath(args.out)
+    if args.project_config:
+        Handler.project_config = os.path.abspath(args.project_config)
     os.makedirs(Handler.out_dir, exist_ok=True)
     srv = ThreadingHTTPServer(("0.0.0.0", args.port), Handler)
     print(f"Backup receiver listening on 0.0.0.0:{args.port}/sync -> {Handler.out_dir}")
