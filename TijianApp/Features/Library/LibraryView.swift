@@ -1,5 +1,11 @@
 import SwiftUI
 
+/// Distinct route type to avoid clashing with the outer album-level
+/// navigationDestination(for: String.self) in LibraryView.
+struct AssetRoute: Hashable {
+    let id: String
+}
+
 struct LibraryView: View {
     @EnvironmentObject var albums: AlbumManager
     @State private var search = ""
@@ -103,15 +109,15 @@ struct LibraryAlbumView: View {
                         .font(.caption).foregroundColor(Theme.text2)
                     LazyVGrid(columns: grid, spacing: 8) {
                         ForEach(assets) { a in
-                            NavigationLink(value: a.id) {
+                            NavigationLink(value: AssetRoute(id: a.id)) {
                                 AssetThumb(asset: a)
                             }
                         }
                     }
                 }.padding(16)
             }
-            .navigationDestination(for: String.self) { id in
-                if let a = assets.first(where: { $0.id == id }) { AssetDetailView(asset: a) }
+            .navigationDestination(for: AssetRoute.self) { route in
+                if let a = assets.first(where: { $0.id == route.id }) { AssetDetailView(asset: a) }
             }
         }
     }

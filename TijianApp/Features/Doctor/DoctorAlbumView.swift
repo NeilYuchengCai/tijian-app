@@ -48,7 +48,7 @@ struct DoctorAlbumView: View {
                     Divider().background(Theme.surface2).padding(.vertical, 8)
 
                     VStack(spacing: 12) {
-                        NavigationLink(value: "report-editor") {
+                        Button { showReportEditor = true } label: {
                             Label("撰写体检报告", systemImage: "square.and.pencil").primaryButton()
                         }
                         Button {
@@ -63,10 +63,13 @@ struct DoctorAlbumView: View {
                 .padding(20)
             }
             .navigationDestination(for: String.self) { dest in
-                if dest == "report-editor" {
-                    ReportEditorView(album: album)
-                } else if let asset = allAssets.first(where: { $0.id == dest }) {
+                if let asset = allAssets.first(where: { $0.id == dest }) {
                     AssetDetailView(asset: asset)
+                }
+            }
+            .sheet(isPresented: $showReportEditor) {
+                NavigationStack {
+                    ReportEditorView(album: album)
                 }
             }
         }
