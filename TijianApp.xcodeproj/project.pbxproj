@@ -41,8 +41,10 @@
 		FF9FDD2235895D51A895331B /* VerificationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B60F22B7EE3508C9B78BE2C /* VerificationView.swift */; };
 		C937F908D0625DB2A2876104 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 713B9AC051F954F7BF2742D0 /* LibraryView.swift */; };
 		C989657F45D256B0A0DE3161 /* ReportBrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE0625E1ED85F2B84A4AB0B /* ReportBrowserView.swift */; };
+		ED9F3CC752B75F9891ABCDEA /* ReportDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4886996B7F45EB5819EC17A /* ReportDetailView.swift */; };
 		D53CFAFC317057DB8F267AAC /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A38A019D2415A119F09323D /* RootView.swift */; };
 		4B2377EEFC8850CBA5C16376 /* Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 769A9239EC6359DC83BFBDA6 /* Info.plist */; };
+		5755978C2FFB5B6B8EEBB6D4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A128FD0FE53255DCB5639A17 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -80,10 +82,12 @@
 		9B60F22B7EE3508C9B78BE2C /* VerificationView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VerificationView.swift"; sourceTree = "<group>"; };
 		713B9AC051F954F7BF2742D0 /* LibraryView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LibraryView.swift"; sourceTree = "<group>"; };
 		ACE0625E1ED85F2B84A4AB0B /* ReportBrowserView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReportBrowserView.swift"; sourceTree = "<group>"; };
+		C4886996B7F45EB5819EC17A /* ReportDetailView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReportDetailView.swift"; sourceTree = "<group>"; };
 		2A38A019D2415A119F09323D /* RootView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RootView.swift"; sourceTree = "<group>"; };
 		A5855B86559D54B8A14132B9 /* TijianApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TijianApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		769A9239EC6359DC83BFBDA6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		FF12D99E876A5BA2B69B4345 /* TijianApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TijianApp.entitlements; sourceTree = "<group>"; };
+		A128FD0FE53255DCB5639A17 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -117,6 +121,7 @@
 			isa = PBXGroup;
 			children = (
 				769A9239EC6359DC83BFBDA6 /* Info.plist */,
+				A128FD0FE53255DCB5639A17 /* Assets.xcassets */,
 				FF12D99E876A5BA2B69B4345 /* TijianApp.entitlements */,
 				7437365259AB598996CC259E /* Core */,
 				FAED1EE02D1D5550A761738C /* Features */,
@@ -193,6 +198,7 @@
 			isa = PBXGroup;
 			children = (
 				ACE0625E1ED85F2B84A4AB0B /* ReportBrowserView.swift */,
+				C4886996B7F45EB5819EC17A /* ReportDetailView.swift */,
 			);
 			path = Report;
 			sourceTree = "<group>";
@@ -263,6 +269,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5755978C2FFB5B6B8EEBB6D4 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -307,6 +314,7 @@
 				FF9FDD2235895D51A895331B /* in Sources */,
 				C937F908D0625DB2A2876104 /* in Sources */,
 				C989657F45D256B0A0DE3161 /* in Sources */,
+				ED9F3CC752B75F9891ABCDEA /* in Sources */,
 				D53CFAFC317057DB8F267AAC /* in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -358,6 +366,7 @@
 		68AA798009ED53469581C4E9 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = TijianApp/TijianApp.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -381,6 +390,7 @@
 		559CCBB7687D5FC0B0F162E3 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = TijianApp/TijianApp.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;

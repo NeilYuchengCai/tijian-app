@@ -13,7 +13,6 @@ App 医生端「配置 → 联网备份」里填：
 不接收任何影像明文。若以后需要连影像一起备份，可在此基础上加上传接口。
 """
 import argparse
-import base64
 import json
 import os
 from datetime import datetime
@@ -55,22 +54,6 @@ class Handler(BaseHTTPRequestHandler):
             with open(os.path.join(folder, f"sync-{stamp}.json"), "w", encoding="utf-8") as f:
                 json.dump(packet, f, ensure_ascii=False, indent=2)
 
-            # Persist wrapped album keys separately (base64 -> binary).
-            keys = packet.get("wrappedKeys", {})
-            if keys:
-                keydir = os.path.join(folder, "wrapped-keys")
-                os.makedirs(keydir, exist_ok=True)
-                with open(os.path.join(keydir, f"keys-{stamp}.json"), "w", encoding="utf-8") as f:
-                    json.dump(keys, f, ensure_ascii=False, indent=2)
-                for aid, b64 in keys.items():
-                    try:
-                        data = base64.b64decode(b64)
-                        safe_aid = "".join(c for c in aid if c.isalnum() or c in "-_")[:60]
-                        with open(os.path.join(keydir, safe_aid + ".key"), "wb") as kf:
-                            kf.write(data)
-                    except Exception:
-                        pass
-
             # Append a human-readable change log.
             p = packet.get("packet", {})
             cfg = p.get("config") or {}
@@ -80,10 +63,10 @@ class Handler(BaseHTTPRequestHandler):
                 log.write(
                     f"{stamp} device={device} sentAt={sent} "
                     f"configVersion={cfg.get('version')} items={len(cfg.get('items', []))} "
-                    f"albums={len(albums)} reports={len(reports)} wrappedKeys={len(keys)}\n"
+                    f"albums={len(albums)} reports={len(reports)} (metadata only)\n"
                 )
 
-            print(f"[OK] backup from {device}: {len(albums)} albums, {len(reports)} reports, {len(keys)} keys")
+            print(f"[OK] backup from {device}: {len(albums)} albums, {len(reports)} reports (metadata only, no media/keys)")
             body = b'{"ok":true,"saved":true}'
             self.send_response(200)
             self.send_header("Content-Type", "application/json")

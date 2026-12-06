@@ -47,6 +47,8 @@ LIB_GROUP = uid("group.lib")
 PRODUCT_REF = uid("file.product")
 INFO_REF = uid("file.info")
 ENT_REF = uid("file.entitlements")
+ASSETS_REF = uid("file.assets")
+ASSETS_BUILD = uid("build.assets")
 
 def group_children_for(folder_rel):
     out = []
@@ -88,6 +90,7 @@ pbx = f'''// !$*UTF8*$!
 /* Begin PBXBuildFile section */
 {chr(10).join(PBX_BUILD_FILE)}
 \t\t{uid("build:Info.plist")} /* Info.plist in Resources */ = {{isa = PBXBuildFile; fileRef = {INFO_REF} /* Info.plist */; }};
+\t\t{ASSETS_BUILD} /* Assets.xcassets in Resources */ = {{isa = PBXBuildFile; fileRef = {ASSETS_REF} /* Assets.xcassets */; }};
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -95,6 +98,7 @@ pbx = f'''// !$*UTF8*$!
 \t\t{PRODUCT_REF} /* TijianApp.app */ = {{isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TijianApp.app; sourceTree = BUILT_PRODUCTS_DIR; }};
 \t\t{INFO_REF} /* Info.plist */ = {{isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; }};
 \t\t{ENT_REF} /* TijianApp.entitlements */ = {{isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TijianApp.entitlements; sourceTree = "<group>"; }};
+\t\t{ASSETS_REF} /* Assets.xcassets */ = {{isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; }};
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -128,6 +132,7 @@ pbx = f'''// !$*UTF8*$!
 \t\t\tisa = PBXGroup;
 \t\t\tchildren = (
 \t\t\t\t{INFO_REF} /* Info.plist */,
+\t\t\t\t{ASSETS_REF} /* Assets.xcassets */,
 \t\t\t\t{ENT_REF} /* TijianApp.entitlements */,
 \t\t\t\t{CORE_GROUP} /* Core */,
 \t\t\t\t{FEAT_GROUP} /* Features */,
@@ -247,6 +252,7 @@ pbx = f'''// !$*UTF8*$!
 \t\t\tisa = PBXResourcesBuildPhase;
 \t\t\tbuildActionMask = 2147483647;
 \t\t\tfiles = (
+\t\t\t\t{ASSETS_BUILD} /* Assets.xcassets in Resources */,
 \t\t\t);
 \t\t\trunOnlyForDeploymentPostprocessing = 0;
 \t\t}};
@@ -308,6 +314,7 @@ pbx = f'''// !$*UTF8*$!
 \t\t{CONFIG_DEBUG_TARGET} /* Debug */ = {{
 \t\t\tisa = XCBuildConfiguration;
 \t\t\tbuildSettings = {{
+\t\t\t\tASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 \t\t\t\tCODE_SIGN_ENTITLEMENTS = TijianApp/TijianApp.entitlements;
 \t\t\t\tCODE_SIGN_STYLE = Automatic;
 \t\t\t\tCURRENT_PROJECT_VERSION = 1;
@@ -331,6 +338,7 @@ pbx = f'''// !$*UTF8*$!
 \t\t{CONFIG_RELEASE_TARGET} /* Release */ = {{
 \t\t\tisa = XCBuildConfiguration;
 \t\t\tbuildSettings = {{
+\t\t\t\tASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 \t\t\t\tCODE_SIGN_ENTITLEMENTS = TijianApp/TijianApp.entitlements;
 \t\t\t\tCODE_SIGN_STYLE = Automatic;
 \t\t\t\tCURRENT_PROJECT_VERSION = 1;

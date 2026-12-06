@@ -76,12 +76,18 @@ TijianApp/
 
 ```json
 {
-  "packet": { "deviceID": "...", "sentAt": "...", "config": {...}, "albums": [...], "sessions": [...], "reports": [...] },
-  "wrappedKeys": { "<albumID>": "<base64 用主密钥包裹的相册密钥>" }
+  "packet": {
+    "deviceID": "...", "sentAt": "...", "config": {...},
+    "albums": [{ "id": "...", "name": "...", "assetCount": 12, "assets": [{ "id": "...", "kind": "video", "duration": 300 }] }],
+    "sessions": [{ "id": "...", "status": "completed", "hasVerificationVideo": true }],
+    "reports": [{ "id": "...", "entries": [{ "itemName": "身高", "findings": "...", "recommendation": "..." }] }]
+  }
 }
 ```
 
-只传元数据与包裹后的密钥，不传任何影像明文。
+**备份内容严格限定（不会自动流出）：** 只传配置文字（检查项目/步骤/播报话术）、相册与会话的 ID 和计数、报告的检查情况文字与建议，**不含任何照片/视频/缩略图字节、不含文件名、不含个人信息文本（姓名/证件/电话）、不含任何密钥（连包裹后的相册密钥也不传）**。笔记本收到后无法解密任何影像，因为密钥从未离开手机。
+
+报告长图/短图的导出是**用户手动点击**触发的（报告端"导出全部短图"/"直接导出报告长图"/预览页"导出"），App 不会自动上传它们。
 
 已提供开箱即用的接收端 `laptop_receiver.py`（Python 3，无需第三方库）：
 
@@ -91,7 +97,6 @@ python3 laptop_receiver.py --port 8787 --out ./backup
 
 记下笔记本局域网 IP，在医生端"配置 → 联网备份"填 `http://<笔记本IP>:8787/sync`，保存后点"备份到笔记本"或由配置变更自动触发。每次同步会在 `backup/<设备ID>/` 下写入：
 - `sync-<时间戳>.json`：完整元数据（配置、相册、会话、报告索引）
-- `wrapped-keys/keys-<时间戳>.json` 与 `<albumID>.key`：主密钥包裹后的相册密钥
 - `changes.log`：可追溯的变更日志（时间、配置版本、项目数、相册数、报告数）
 
 医生端对检查项目/步骤/播报文案的每一次修改，保存后都会经 `syncQuietly()` 自动 POST 到这个地址；笔记本在线即落盘。如需把影像本体也纳入备份，可在该接收端扩展上传接口（当前刻意不传影像明文）。
