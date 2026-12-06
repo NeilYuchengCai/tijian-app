@@ -58,6 +58,7 @@ def group_children_for(folder_rel):
             out.append(f'\t\t\t\t{uid("file:" + s)} /* {os.path.basename(s)} */,')
     return out
 
+feat_root_children = group_children_for("TijianApp/Features")
 core_children = group_children_for("TijianApp/Core")
 exam_children = group_children_for("TijianApp/Features/Examination")
 doc_children = group_children_for("TijianApp/Features/Doctor")
@@ -156,8 +157,7 @@ pbx = f'''// !$*UTF8*$!
 \t\t\t\t{DOC_GROUP} /* Doctor */,
 \t\t\t\t{REP_GROUP} /* Report */,
 \t\t\t\t{LIB_GROUP} /* Library */,
-\t\t\t\t{uid("file:TijianApp/Features/AuthGateView.swift")} /* AuthGateView.swift */,
-\t\t\t\t{uid("file:TijianApp/Features/RootView.swift")} /* RootView.swift */,
+{chr(10).join(feat_root_children)}
 \t\t\t);
 \t\t\tpath = Features;
 \t\t\tsourceTree = "<group>";

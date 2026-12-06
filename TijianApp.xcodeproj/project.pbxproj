@@ -160,6 +160,7 @@
 				70D01DAC21FB5A829E5AD79B /* Report */,
 				90031986F4405FF88C52AADB /* Library */,
 				1BEA93B134D75B218B960DDB /* AuthGateView.swift */,
+				E8BD5D0E95DD5953B976B4B4 /* ModuleExit.swift */,
 				2A38A019D2415A119F09323D /* RootView.swift */,
 			);
 			path = Features;
