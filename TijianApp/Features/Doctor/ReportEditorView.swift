@@ -140,7 +140,7 @@ struct FramePickerView: View {
                             Button { onPick(a.id) } label: {
                                 if let d = try? StorageManager.shared.temporaryPlainThumb(for: a),
                                    let img = UIImage(data: d) {
-                                    img.resizable().scaledToFill().frame(width: 100, height: 100)
+                                    Image(uiImage: img).resizable().scaledToFill().frame(width: 100, height: 100)
                                         .clipped().clipShape(RoundedRectangle(cornerRadius: 8))
                                 } else {
                                     Rectangle().fill(Theme.surface2).frame(width: 100, height: 100)

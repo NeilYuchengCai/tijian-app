@@ -207,8 +207,7 @@ extension VideoCaptureSession: AVCaptureVideoDataOutputSampleBufferDelegate {
                 adaptor?.append(pixel, withPresentationTime: relative)
             } else if mt == .audio {
                 guard let input = audioWriterInput, input.isReadyForMoreMediaData else { return }
-                var buffer = sampleBuffer
-                _ = input.append(&buffer)
+                _ = input.append(sampleBuffer)
             }
         }
     }
@@ -328,7 +327,7 @@ final class VideoPipeline {
         textLayer.fontSize = 30
         textLayer.foregroundColor = UIColor.white.cgColor
         textLayer.alignmentMode = .center
-        textLayer.wrapped = true
+        textLayer.isWrapped = true
         textLayer.contentsScale = 2
         textLayer.string = captions.joined(separator: "  ")
         overlay.addSublayer(textLayer)

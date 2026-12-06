@@ -243,7 +243,7 @@ final class CryptoManager {
     }
 
     func open(_ sealed: Data, using key: SymmetricKey) throws -> Data {
-        guard let box = try AES.GCM.SealedBox(combined: sealed) else { throw CryptoError.decryptionFailed }
+        let box = try AES.GCM.SealedBox(combined: sealed)
         return try AES.GCM.open(box, using: key)
     }
 

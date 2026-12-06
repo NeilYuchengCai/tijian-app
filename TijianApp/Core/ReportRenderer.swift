@@ -52,7 +52,7 @@ final class ReportRenderer {
             encryptedFileName: longName, thumbFileName: nil, duration: nil,
             createdAt: Date(), checkItemID: nil, stepIndex: 0, segmentIndex: 0, caption: "报告长图"
         )
-        storage.saveCodable(longAsset, as: "asset.\(longID)", albumID: albumID)
+        try storage.saveCodable(longAsset, as: "asset.\(longID)", albumID: albumID)
 
         var shortIDs: [String] = []
         for (i, s) in sections.enumerated() {
@@ -66,7 +66,7 @@ final class ReportRenderer {
                 createdAt: Date(), checkItemID: s.itemID, stepIndex: i, segmentIndex: i,
                 caption: s.title
             )
-            storage.saveCodable(a, as: "asset.\(sid)", albumID: albumID)
+            try storage.saveCodable(a, as: "asset.\(sid)", albumID: albumID)
             shortIDs.append(sid)
         }
 

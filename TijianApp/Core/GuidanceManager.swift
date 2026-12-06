@@ -155,7 +155,7 @@ private final class SpeechFileWriter: NSObject, AVSpeechSynthesizerDelegate {
                     ]
                     self.audioFile = try AVAudioFile(forWriting: url, settings: settings)
                 }
-                try self.audioFile?.write(from: buffer)
+                try self.audioFile?.write(from: buffer as! AVAudioPCMBuffer)
             } catch {
                 // Keep going; partial audio is still usable.
             }

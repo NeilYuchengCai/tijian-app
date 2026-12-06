@@ -74,7 +74,7 @@ struct CheckItemView: View {
 
                         if item.id == "surgery" && !randomActions.isEmpty {
                             VStack(alignment: .leading, spacing: 8) {
-                                Text("系统随机动作序列").font(.caption.bold).foregroundColor(Theme.accent2)
+                                Text("系统随机动作序列").font(.caption.bold()).foregroundColor(Theme.accent2)
                                 ForEach(randomActions, id: \.self) { a in
                                     HStack {
                                         Image(systemName: "bolt.fill").font(.caption2).foregroundColor(Theme.accent2)

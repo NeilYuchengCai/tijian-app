@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 
 enum StorageError: Error {
     case directoryMissing
@@ -53,9 +54,12 @@ final class StorageManager {
     private func indexURL(_ name: String) -> URL { indexDir.appendingPathComponent("\(name).idx") }
 
     func saveCodable<T: Codable>(_ value: T, as name: String, albumID: String? = nil) throws {
-        let key = albumID == nil
-            ? try crypto.masterKey()
-            : (try crypto.albumKey(for: albumID!)) ?? (try crypto.masterKey())
+        let key: SymmetricKey
+        if let aid = albumID {
+            key = try crypto.albumKey(for: aid) ?? crypto.masterKey()
+        } else {
+            key = try crypto.masterKey()
+        }
         let plain = try encoder.encode(value)
         let sealed = try crypto.seal(plain, using: key)
         try sealed.write(to: indexURL(name), options: .atomic)
@@ -64,9 +68,12 @@ final class StorageManager {
     func loadCodable<T: Codable>(_ type: T.Type, name: String, albumID: String? = nil) throws -> T? {
         let url = indexURL(name)
         guard fm.fileExists(atPath: url.path) else { return nil }
-        let key = albumID == nil
-            ? try crypto.masterKey()
-            : (try crypto.albumKey(for: albumID!, create: false)) ?? (try crypto.masterKey())
+        let key: SymmetricKey
+        if let aid = albumID {
+            key = try crypto.albumKey(for: aid, create: false) ?? crypto.masterKey()
+        } else {
+            key = try crypto.masterKey()
+        }
         let sealed = try Data(contentsOf: url)
         let plain = try crypto.open(sealed, using: key)
         return try decoder.decode(type, from: plain)

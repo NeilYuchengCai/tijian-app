@@ -117,7 +117,7 @@ struct AssetThumb: View {
         ZStack(alignment: .bottomTrailing) {
             if let data = try? StorageManager.shared.temporaryPlainThumb(for: asset),
                let img = UIImage(data: data) {
-                img.resizable().scaledToFill()
+                Image(uiImage: img).resizable().scaledToFill()
             } else {
                 Rectangle().fill(Theme.surface2)
                 Image(systemName: asset.kind == .video ? "video" : "photo")
