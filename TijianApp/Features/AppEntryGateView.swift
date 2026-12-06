@@ -26,11 +26,9 @@ struct AppEntryGateView: View {
                         .foregroundStyle(LinearGradient(colors: [Theme.accent, Theme.accent2],
                                                         startPoint: .topLeading, endPoint: .bottomTrailing))
 
-                    Text("主题剧场").font(.title.bold()).foregroundColor(Theme.text)
+                    Text("健康体检中心").font(.title.bold()).foregroundColor(Theme.text)
                     Text(isSetup ? "首次使用请设置进入密钥" : "请验证身份以进入")
                         .font(.subheadline).foregroundColor(Theme.text2)
-                    Text("只需验证这一次，进入后不再重复要求密码")
-                        .font(.caption).foregroundColor(Theme.text2)
 
                     VStack(spacing: 14) {
                         SecureField("密钥", text: $code)
@@ -61,7 +59,7 @@ struct AppEntryGateView: View {
                             Button {
                                 Task {
                                     do {
-                                        try await auth.authenticateBiometric(reason: "验证身份以进入主题剧场")
+                                        try await auth.authenticateBiometric(reason: "验证身份以进入健康体检中心")
                                         onUnlocked()
                                     } catch {
                                         message = "生物识别未通过，请用密钥"
