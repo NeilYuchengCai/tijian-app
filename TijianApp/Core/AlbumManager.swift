@@ -24,9 +24,12 @@ final class AlbumManager: ObservableObject {
         let s = (try? storage.loadCodable([String: ExamSession].self, name: sessionsName)) ?? [:]
         sessions = s
         reports = (try? storage.loadCodable([String: ExamReport].self, name: reportsName)) ?? [:]
-        config = (try? storage.loadCodable(SystemConfig.self, name: configName))
-            ?? BundledConfig.load
-            ?? .default
+        let stored = try? storage.loadCodable(SystemConfig.self, name: configName)
+        if let stored, !stored.items.isEmpty {
+            config = stored
+        } else {
+            config = BundledConfig.load ?? .default
+        }
 
         for album in albums {
             for sid in album.sessionIDs {

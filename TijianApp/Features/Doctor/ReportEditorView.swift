@@ -80,8 +80,12 @@ struct ReportEditorView: View {
         // Always render a full template from every enabled config item, even
         // when the exam has no recorded selections/media yet. The doctor can
         // type into any row; sessions merely pre-fill which items were chosen.
-        let templateItems = albums.config.items.filter { $0.isEnabled }
-        let source = templateItems.isEmpty ? albums.config.items : templateItems
+        let enabled = albums.config.items.filter { $0.isEnabled }
+        let configured = enabled.isEmpty ? albums.config.items : enabled
+        // Final fallback: if the stored config has no items at all (empty
+        // write-back or first launch), use the built-in protocol so the page
+        // is never a blank dark screen.
+        let source = configured.isEmpty ? SystemConfig.default.items : configured
         entries = source.map { item in
             let frames = allAssets.filter { $0.checkItemID == item.id && $0.kind == .photo }.prefix(3).map { $0.id }
             return ReportEntry(id: UUID().uuidString, checkItemID: item.id, itemName: item.name,
@@ -141,11 +145,13 @@ struct EntryEditor: View {
             Text("检查情况").font(.caption).foregroundColor(Theme.text2)
             TextEditor(text: $entry.findings)
                 .frame(minHeight: 70).colorScheme(.dark)
+                .foregroundColor(Theme.text)
                 .padding(8).background(Theme.surface2)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
             Text("处理建议").font(.caption).foregroundColor(Theme.text2)
             TextEditor(text: $entry.recommendation)
                 .frame(minHeight: 70).colorScheme(.dark)
+                .foregroundColor(Theme.text)
                 .padding(8).background(Theme.surface2)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
             Button(action: onPickFrame) {
