@@ -58,7 +58,19 @@ TijianApp/
 └── README.md
 ```
 
-## 五、备份接收端（可选）
+## 五、IPA 交付与侧载（已云编译）
+
+`TijianApp-unsigned.ipa` 由 GitHub Actions 的 macOS 云主机编译产出（未签名 ad-hoc），已验证结构完整（含 Mach-O 可执行文件、Info.plist、权限声明）。仓库：`https://github.com/NeilYuchengCai/tijian-app`（Actions 工作流 `build-ipa.yml`，push 或手动 dispatch 会重新编译 IPA）。
+
+侧载步骤（未签名 IPA 需重签名）：
+1. Mac 或 Windows 安装 Sideloadly（Windows 需 iTunes）。
+2. 用数据线连 iPhone，Sideloadly 里选 `TijianApp-unsigned.ipa`，填你的 Apple ID（建议专门注册一个免费开发者账号）。
+3. 点 Start 重签名并安装；首次打开去 `设置 → 通用 → VPN与设备管理 → 你的 Apple ID → 信任`。
+4. 免费签名 7 天有效，到期用 Sideloadly 重签即可；数据都在 App 沙箱里，不会丢。
+
+> 想要真正分发级签名（App Store / TestFlight），需要付费开发者账号的 distribution 证书和描述文件，本地 `xcodebuild archive` 时指定即可。
+
+## 六、备份接收端（可选）
 
 医生端"配置 → 联网备份"填入笔记本上的 HTTP 接收地址，App 会以 POST 发送 JSON：
 
@@ -69,4 +81,17 @@ TijianApp/
 }
 ```
 
-只传元数据与包裹后的密钥，不传任何影像明文。可用任意本地 HTTP 服务接收并落盘备份（例如 `python3 -m http.server` 配一个 POST handler）。
+只传元数据与包裹后的密钥，不传任何影像明文。
+
+已提供开箱即用的接收端 `laptop_receiver.py`（Python 3，无需第三方库）：
+
+```bash
+python3 laptop_receiver.py --port 8787 --out ./backup
+```
+
+记下笔记本局域网 IP，在医生端"配置 → 联网备份"填 `http://<笔记本IP>:8787/sync`，保存后点"备份到笔记本"或由配置变更自动触发。每次同步会在 `backup/<设备ID>/` 下写入：
+- `sync-<时间戳>.json`：完整元数据（配置、相册、会话、报告索引）
+- `wrapped-keys/keys-<时间戳>.json` 与 `<albumID>.key`：主密钥包裹后的相册密钥
+- `changes.log`：可追溯的变更日志（时间、配置版本、项目数、相册数、报告数）
+
+医生端对检查项目/步骤/播报文案的每一次修改，保存后都会经 `syncQuietly()` 自动 POST 到这个地址；笔记本在线即落盘。如需把影像本体也纳入备份，可在该接收端扩展上传接口（当前刻意不传影像明文）。
