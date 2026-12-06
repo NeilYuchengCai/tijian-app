@@ -2,27 +2,16 @@ name: Build IPA
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ main ]
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
-      - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_15.4.app/Contents/Developer || sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer
-
       - name: Show Xcode
         run: xcodebuild -version
-
-      - name: Install provisioning (ad-hoc)
-        run: |
-          security create-keychain -p "buildpass" build.keychain
-          security default-keychain -s build.keychain
-          security unlock-keychain -p "buildpass" build.keychain
-          security set-keychain-settings -t 3600 -u build.keychain
 
       - name: Build archive (unsigned / ad-hoc)
         run: |
@@ -36,7 +25,6 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
             DEVELOPMENT_TEAM="" \
-            -allowProvisioningUpdates \
             clean archive
 
       - name: Export IPA
