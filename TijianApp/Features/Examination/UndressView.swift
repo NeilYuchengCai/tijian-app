@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct UndressView: View {
+    @EnvironmentObject var albums: AlbumManager
     let albumID: String
     let onNext: () -> Void
     @State private var showCapture = false
@@ -41,7 +42,7 @@ struct UndressView: View {
                     "脱完后请正对镜头站好",
                     "之后全程保持全裸，仅可穿袜子"
                 ],
-                onComplete: { _ in onNext() },
+                onComplete: { asset in albums.commitAsset(asset); onNext() },
             )
         }
     }

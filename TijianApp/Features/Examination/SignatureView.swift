@@ -43,6 +43,7 @@ final class SignatureDrawView: UIView {
 
 struct SignatureView: View {
     let albumID: String
+    @EnvironmentObject var albums: AlbumManager
     @State private var strokes: [[CGPoint]] = []
     @State private var hasInk = false
     let onDone: (MediaAsset) -> Void
@@ -99,6 +100,7 @@ struct SignatureView: View {
               var asset = try? VideoPipeline.shared.savePhoto(data: data, albumID: albumID, checkItemID: nil) else { return }
         asset.kind = .signature
         asset.caption = "知情同意签名"
+        albums.commitAsset(asset)
         onDone(asset)
     }
 }

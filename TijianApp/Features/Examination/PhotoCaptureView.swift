@@ -4,6 +4,7 @@ struct PhotoCaptureView: View {
     let albumID: String
     let onCapture: (MediaAsset) -> Void
     @StateObject private var capture = VideoCaptureSession()
+    @EnvironmentObject var albums: AlbumManager
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -41,6 +42,7 @@ struct PhotoCaptureView: View {
             guard let data,
                   var asset = try? VideoPipeline.shared.savePhoto(data: data, albumID: albumID, checkItemID: nil) else { return }
             asset.caption = "正脸照片"
+            albums.commitAsset(asset)
             onCapture(asset)
             dismiss()
         }

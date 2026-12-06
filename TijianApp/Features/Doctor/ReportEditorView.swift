@@ -68,6 +68,10 @@ struct ReportEditorView: View {
             }
         }
         .onAppear { setupEntries() }
+        .onReceive(NotificationCenter.default.publisher(for: .configChanged)) { _ in
+            entries = []
+            setupEntries()
+        }
     }
 
     private func setupEntries() {
@@ -125,7 +129,15 @@ struct EntryEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(entry.itemName).font(.headline).foregroundColor(Theme.accent)
+            HStack {
+                Text(entry.itemName).font(.headline)
+                    .foregroundColor(entry.wasSelected ? Theme.accent : Theme.text2)
+                if !entry.wasSelected {
+                    Text("本次未勾选").font(.caption2).foregroundColor(Theme.text2)
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .background(Theme.surface2).clipShape(Capsule())
+                }
+            }
             Text("检查情况").font(.caption).foregroundColor(Theme.text2)
             TextEditor(text: $entry.findings)
                 .frame(minHeight: 70).colorScheme(.dark)

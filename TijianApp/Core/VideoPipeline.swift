@@ -233,12 +233,14 @@ final class VideoPipeline {
         if let a = audioURL { try? FileManager.default.removeItem(at: a) }
         for u in rawURLs { crypto.secureWipe(u) }
 
-        return MediaAsset(
+        let asset = MediaAsset(
             id: assetID, albumID: albumID, kind: .video,
             encryptedFileName: encName, thumbFileName: thumbName,
             duration: duration, createdAt: Date(), checkItemID: checkItemID,
             stepIndex: 0, segmentIndex: 0, caption: captions.first
         )
+        try storage.saveCodable(asset, as: "asset.\(assetID)", albumID: albumID)
+        return asset
     }
 
     private func compose(
@@ -382,11 +384,15 @@ final class VideoPipeline {
         if let img = UIImage(data: data), let jpg = img.jpegData(compressionQuality: 0.35) {
             try crypto.seal(jpg, using: key).write(to: storage.mediaURL(for: thumbName), options: .atomic)
         }
-        return MediaAsset(
+        let asset = MediaAsset(
             id: id, albumID: albumID, kind: .photo,
             encryptedFileName: encName, thumbFileName: thumbName,
             duration: nil, createdAt: Date(), checkItemID: checkItemID,
             stepIndex: 0, segmentIndex: 0, caption: nil
         )
+        // Persist the metadata index here so every caller (photo capture,
+        // signature, bridge import) produces a discoverable asset.
+        try storage.saveCodable(asset, as: "asset.\(id)", albumID: albumID)
+        return asset
     }
 }

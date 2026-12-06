@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct PersonalInfoView: View {
+    @EnvironmentObject var albums: AlbumManager
     let session: ExamSession
     let onNext: (PersonalInfo) -> Void
 
@@ -64,7 +65,7 @@ struct PersonalInfoView: View {
                 instruction: "请穿着完整衣物，正对镜头缓慢转身，展示全身。至少 1 分钟。",
                 minSeconds: 60, albumID: session.albumID, checkItemID: nil,
                 captions: ["请穿着完整衣物正对镜头", "缓慢转身，展示全身", "保持光照充足，画面清晰"],
-                onComplete: { asset in info.dressedVideoID = asset.id; dressedDone = true },
+                onComplete: { asset in albums.commitAsset(asset); info.dressedVideoID = asset.id; dressedDone = true },
             )
         }
     }

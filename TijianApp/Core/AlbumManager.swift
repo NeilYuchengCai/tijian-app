@@ -120,6 +120,14 @@ final class AlbumManager: ObservableObject {
         try? storage.loadCodable(MediaAsset.self, name: "asset.\(id)", albumID: albumID)
     }
 
+    /// One-call commit: writes the encrypted metadata index AND registers the
+    /// id in the album. VideoPipeline already writes the index, so this mainly
+    /// guarantees the album roster stays in sync.
+    func commitAsset(_ asset: MediaAsset) {
+        saveAsset(asset)
+        addAsset(asset, to: asset.albumID)
+    }
+
     func saveAsset(_ asset: MediaAsset) {
         try? storage.saveCodable(asset, as: "asset.\(asset.id)", albumID: asset.albumID)
         // Keep the album index in sync: an asset that is saved must be countable.

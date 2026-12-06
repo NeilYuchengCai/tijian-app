@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct VerificationView: View {
+    @EnvironmentObject var albums: AlbumManager
     let albumID: String
     let session: ExamSession
     let onNext: (String) -> Void
@@ -45,7 +46,7 @@ struct VerificationView: View {
                     "转回正面，保持全身入镜",
                     "光线不足请靠近光源，画面保持稳定"
                 ],
-                onComplete: { onNext($0.id) },
+                onComplete: { asset in albums.commitAsset(asset); onNext(asset.id) },
             )
         }
     }
