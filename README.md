@@ -1,0 +1,72 @@
+# 体检 App（本地加密版）
+
+一个可自行侧载的 iOS 原生 App，包含四个模块（体检端 / 医生端 / 报告端 / 影像库），共用一个沙箱，全部影像真加密、离线可用。
+
+## 一、安全架构（真加密，不是标记位）
+
+| 层 | 实现 | 文件 |
+|---|---|---|
+| 静态数据加密 | AES-256-GCM，逐 1 MiB 块独立认证，随机 nonce 派生；容器 "TJEN" v1 | `Core/CryptoManager.swift` |
+| 密钥存储 | 系统钥匙串，`kSecAttrAccessibleWhenUnlockedThisDeviceOnly`（不同步、不迁移、仅解锁后可用） | `Core/KeychainManager.swift` |
+| 密钥层级 | 主密钥 → 每相册数据密钥；删相册即销毁数据密钥（加密擦除 / crypto-shredding） | `Core/CryptoManager.swift` |
+| 安全删除 | 3 遍 `SecRandomCopyBytes` 覆写 + fsync + 删除，配合密钥销毁 | `Core/CryptoManager.swift: secureWipe` |
+| 零明文落盘 | 播放经 `AVAssetResourceLoader` 边解密边喂播放器，磁盘不留明文；临时文件用完即擦 | `Core/EncryptedResourceLoader.swift` |
+| 缩略图 | 单独 AES-256-GCM 加密 | `Core/VideoPipeline.swift` |
+| 文件保护 | `NSFileProtectionComplete`（entitlements）+ 目录 `completeUnlessOpen` | `TijianApp.entitlements`, `StorageManager.swift` |
+| 进入鉴权 | 首次设置 ≥6 位密钥（HMAC-SHA256 + 随机盐存钥匙串），_face ID / Touch ID，5 次失败锁定 30 秒 | `Core/AuthManager.swift` |
+| 退出保护 | 切后台即锁；体检端/报告端切换标签需重新验证 | `App.swift`, `Features/RootView.swift` |
+| 影像库 | 进入无需密码（独立入口），但删除相册会级联取消进行中的体检并同步删除各端数据 | `Features/Library/LibraryView.swift` |
+
+> 所有照片、视频、缩略图、报告长图/短图、签名、个人信息索引均加密。密钥只在本机钥匙串，开发者（包括打包者）无法在事后解密你的影像。
+
+## 二、功能
+
+- **体检端**：勾选项目 → 完整阅读隐私政策/合规条款 → 勾选"全部已知并同意" → 弹窗手写签名（不签不继续）→ 个人信息表单 + 正脸照 + 1 分钟穿衣展示视频 → 3 分钟全裸真人验证 → 强制等待 3 分钟 → 5 分钟脱衣记录 → 逐项检查。
+- **检查项**（可在医生端增删改）：身高、体重、耳鼻喉、足部、肛门（抱腿卧躺 4–5 分钟 + 背身跪姿 5–8 分钟）、性器官（两性）、外科（系统随机报动作，动作间留缓冲）。每项约 5 分钟，含语音引导 + 时长校验，不足自动补拍第二段。
+- **全程播报**：`AVSpeechSynthesizer` 中文语音实时引导；同时把引导音合成进视频音轨，并把引导文字烧录进画面（不影响拍摄）。模拟医生口吻。
+- **医生端**：按检查时间戳分类相册，逐环节查看加密照片/视频；撰写报告（每项检查情况 + 建议 + 配图帧，自动附正脸照/穿衣/真人核验截图做对比）；生成报告长图 + 多张短图（按来源区块切图，不会切断）；可新增/修改检查项目、步骤、系统播报文案；点"确认检查结束"前本次检查不结束；联网后自动备份元数据与包裹密钥到指定笔记本。
+- **报告端**：查看报告长图/短图，预览与导出。
+- **影像库**：进入无需密码，按每次检查时间戳建相册；删除相册 = 真删除 + 取消进行中的体检 + 各端同步移除。
+
+## 三、侧载步骤（macOS + Xcode）
+
+前置：一台 Mac、Apple ID（免费开发者即可，7 天有效）、数据线。
+
+1. 把整个 `TijianApp` 文件夹拷贝到 Mac。
+2. 双击 `TijianApp.xcodeproj` 用 Xcode 打开。
+3. 选中左侧蓝色项目 → `TARGETS` → `TijianApp` → `Signing & Capabilities`：
+   - 勾选 `Automatically manage signing`
+   - `Team` 选择你的 Apple ID（个人免费团队即可）
+   - 如需改 Bundle ID，改 `com.local.tijian.app` 为唯一值（例如加后缀）
+4. 目标设备选你的 iPhone，Cmd+R 安装到真机。或 `Product → Archive → Distribute App → Development` 导出 IPA 后用 AltStore / Sideloadly 侧载。
+5. 首次在 iPhone 上打开：`设置 → 通用 → VPN与设备管理 → 你的 Apple ID → 信任`。
+6. 首次进入会要求设置密钥（≥6 位）；之后可用面容/指纹进入。
+
+> iOS 的"引导式访问"（Guided Access）是系统功能，App 无法强制开启。请在 `设置 → 辅助功能 → 引导式访问` 中自行开启，并在体检端/报告端三击侧键进入。App 内已实现切后台/切标签自动锁定作为补充。
+
+## 四、目录结构
+
+```
+TijianApp/
+├── TijianApp.xcodeproj/project.pbxproj
+├── TijianApp/
+│   ├── App.swift                        # 入口 + 切后台锁定
+│   ├── Info.plist
+│   ├── TijianApp.entitlements
+│   ├── Core/                            # 加密、鉴权、存储、音视频、报告、同步
+│   └── Features/                        # 四个端 + 引导页
+└── README.md
+```
+
+## 五、备份接收端（可选）
+
+医生端"配置 → 联网备份"填入笔记本上的 HTTP 接收地址，App 会以 POST 发送 JSON：
+
+```json
+{
+  "packet": { "deviceID": "...", "sentAt": "...", "config": {...}, "albums": [...], "sessions": [...], "reports": [...] },
+  "wrappedKeys": { "<albumID>": "<base64 用主密钥包裹的相册密钥>" }
+}
+```
+
+只传元数据与包裹后的密钥，不传任何影像明文。可用任意本地 HTTP 服务接收并落盘备份（例如 `python3 -m http.server` 配一个 POST handler）。
