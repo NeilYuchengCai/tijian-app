@@ -132,7 +132,6 @@ struct CheckItemView: View {
                     minSeconds: step.holdSeconds, albumID: albumID, checkItemID: item.id,
                     captions: [step.instruction] + (item.id == "surgery" ? randomActions : []),
                     onComplete: { asset in capturedAssets.append(asset.id); dismissAndAdvance() },
-                    onCancel: {}
                 )
             }
         }

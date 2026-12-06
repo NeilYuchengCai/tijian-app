@@ -53,8 +53,9 @@ struct CaptureView: View {
     let checkItemID: String?
     let captions: [String]
     let onComplete: (MediaAsset) -> Void
-    let onCancel: () -> Void
+    var onCancel: (() -> Void)?
 
+    @Environment(\.dismiss) private var dismiss
     @StateObject private var guidance = GuidanceManager.shared
     @State private var segments: [URL] = []
     @State private var segmentDurations: [TimeInterval] = []
@@ -208,7 +209,7 @@ struct CaptureView: View {
     private func cancelAll() {
         if capture.isRecording { capture.stopRecording() }
         for u in segments { CryptoManager.shared.secureWipe(u) }
-        onCancel()
+        if let onCancel { onCancel() } else { dismiss() }
     }
 
     private func finish() {
@@ -225,7 +226,7 @@ struct CaptureView: View {
                     captions: captions, audioURL: tts,
                     duration: Double(minSeconds)
                 )
-                await MainActor.run { onComplete(asset) }
+                await MainActor.run { onComplete(asset); dismiss() }
             } catch {
                 await MainActor.run { status = "视频处理失败：\(error.localizedDescription)" }
             }

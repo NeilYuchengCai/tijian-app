@@ -65,7 +65,6 @@ struct PersonalInfoView: View {
                 minSeconds: 60, albumID: session.albumID, checkItemID: nil,
                 captions: ["请穿着完整衣物正对镜头", "缓慢转身，展示全身", "保持光照充足，画面清晰"],
                 onComplete: { asset in info.dressedVideoID = asset.id; dressedDone = true },
-                onCancel: {}
             )
         }
     }

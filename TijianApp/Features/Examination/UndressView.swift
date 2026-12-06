@@ -42,7 +42,6 @@ struct UndressView: View {
                     "之后全程保持全裸，仅可穿袜子"
                 ],
                 onComplete: { _ in onNext() },
-                onCancel: {}
             )
         }
     }

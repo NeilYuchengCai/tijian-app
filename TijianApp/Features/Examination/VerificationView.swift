@@ -46,7 +46,6 @@ struct VerificationView: View {
                     "光线不足请靠近光源，画面保持稳定"
                 ],
                 onComplete: { onNext($0.id) },
-                onCancel: {}
             )
         }
     }
