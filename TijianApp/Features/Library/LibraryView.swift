@@ -15,7 +15,7 @@ struct LibraryView: View {
                 Theme.bg.ignoresSafeArea()
                 VStack(spacing: 0) {
                     HStack {
-                        Text("影像库").font(.largeTitle.bold()).foregroundColor(Theme.text)
+                        Text("影像资料库").font(.largeTitle.bold()).foregroundColor(Theme.text)
                         Spacer()
                         Image(systemName: "lock.shield.fill").foregroundColor(Theme.success)
                     }

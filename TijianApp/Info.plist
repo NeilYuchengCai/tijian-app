@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>体检</string>
+	<string>健康体检中心</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -48,7 +48,7 @@
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>仅用于导出报告图片到你自己的相册</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>用于验证身份以进入体检端与报告端</string>
+	<string>用于验证身份以退出体检中心与报告中心</string>
 	<key>UIFileSharingEnabled</key>
 	<false/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>

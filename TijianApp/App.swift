@@ -14,9 +14,6 @@ struct TijianApp: App {
                 .environmentObject(albums)
                 .environmentObject(sync)
                 .preferredColorScheme(.dark)
-                .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
-                    auth.lock()
-                }
         }
     }
 }

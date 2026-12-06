@@ -40,6 +40,7 @@
 		F05E447F0D035CC29E10CD93 /* UndressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F31ABBEDE68A575995F32177 /* UndressView.swift */; };
 		FF9FDD2235895D51A895331B /* VerificationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B60F22B7EE3508C9B78BE2C /* VerificationView.swift */; };
 		C937F908D0625DB2A2876104 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 713B9AC051F954F7BF2742D0 /* LibraryView.swift */; };
+		E1C41FE78FFD5717B8FEAAC9 /* ModuleExit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8BD5D0E95DD5953B976B4B4 /* ModuleExit.swift */; };
 		C989657F45D256B0A0DE3161 /* ReportBrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE0625E1ED85F2B84A4AB0B /* ReportBrowserView.swift */; };
 		ED9F3CC752B75F9891ABCDEA /* ReportDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4886996B7F45EB5819EC17A /* ReportDetailView.swift */; };
 		D53CFAFC317057DB8F267AAC /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A38A019D2415A119F09323D /* RootView.swift */; };
@@ -81,6 +82,7 @@
 		F31ABBEDE68A575995F32177 /* UndressView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UndressView.swift"; sourceTree = "<group>"; };
 		9B60F22B7EE3508C9B78BE2C /* VerificationView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VerificationView.swift"; sourceTree = "<group>"; };
 		713B9AC051F954F7BF2742D0 /* LibraryView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LibraryView.swift"; sourceTree = "<group>"; };
+		E8BD5D0E95DD5953B976B4B4 /* ModuleExit.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ModuleExit.swift"; sourceTree = "<group>"; };
 		ACE0625E1ED85F2B84A4AB0B /* ReportBrowserView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReportBrowserView.swift"; sourceTree = "<group>"; };
 		C4886996B7F45EB5819EC17A /* ReportDetailView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReportDetailView.swift"; sourceTree = "<group>"; };
 		2A38A019D2415A119F09323D /* RootView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RootView.swift"; sourceTree = "<group>"; };
@@ -313,6 +315,7 @@
 				F05E447F0D035CC29E10CD93 /* in Sources */,
 				FF9FDD2235895D51A895331B /* in Sources */,
 				C937F908D0625DB2A2876104 /* in Sources */,
+				E1C41FE78FFD5717B8FEAAC9 /* in Sources */,
 				C989657F45D256B0A0DE3161 /* in Sources */,
 				ED9F3CC752B75F9891ABCDEA /* in Sources */,
 				D53CFAFC317057DB8F267AAC /* in Sources */,

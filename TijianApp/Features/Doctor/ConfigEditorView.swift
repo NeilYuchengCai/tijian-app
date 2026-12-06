@@ -48,7 +48,7 @@ struct ConfigEditorView: View {
                 .scrollContentBackground(.hidden)
                 .colorScheme(.dark)
             }
-            .navigationTitle("医生端配置")
+            .navigationTitle("医生工作站配置")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) { Button("取消") { dismiss() } }

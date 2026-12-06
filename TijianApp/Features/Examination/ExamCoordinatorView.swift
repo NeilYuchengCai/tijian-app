@@ -133,7 +133,7 @@ struct ExamLandingView: View {
             Spacer()
             Image(systemName: "stethoscope.circle.fill")
                 .font(.system(size: 72)).foregroundColor(Theme.accent)
-            Text("体检端").font(.largeTitle.bold()).foregroundColor(Theme.text)
+            Text("体检中心").font(.largeTitle.bold()).foregroundColor(Theme.text)
             Text("全程语音引导 · 单人独立完成 · 影像本机加密")
                 .font(.subheadline).foregroundColor(Theme.text2)
 
@@ -141,14 +141,14 @@ struct ExamLandingView: View {
                 Label("勾选项目 → 知情同意 → 签名确认", systemImage: "checkmark.circle")
                 Label("个人信息 → 真人验证 → 脱衣记录", systemImage: "checkmark.circle")
                 Label("逐项检查（语音报动作 + 时长校验）", systemImage: "checkmark.circle")
-                Label("完成后等待医生端确认", systemImage: "checkmark.circle")
+                Label("完成后等待医生工作站确认", systemImage: "checkmark.circle")
             }
             .font(.footnote).foregroundColor(Theme.text2)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding().cardBackground()
 
             Button(action: startNew) { Text("开始新的体检").primaryButton() }
-            if showResume { Text("提示：存在未完成的体检，可在医生端查看").font(.caption).foregroundColor(Theme.text2) }
+            if showResume { Text("提示：存在未完成的体检，可在医生工作站查看").font(.caption).foregroundColor(Theme.text2) }
             Spacer()
         }
         .padding(28)

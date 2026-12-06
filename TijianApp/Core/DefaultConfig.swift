@@ -65,7 +65,7 @@ extension SystemConfig {
                     CheckStep(id: "a3", title: "卧躺细节展示", instruction: "维持抱腿姿势，轻轻分开臀部，让镜头完整看到肛周皮肤与皱褶，观察有无外痔、裂口或肿物。", holdSeconds: 180, requiresPhoto: true, photoCount: 4),
                     CheckStep(id: "a4", title: "转换为跪姿", instruction: "请缓慢转为背部朝向镜头的跪姿，双膝分开与肩同宽，胸部贴近床面，臀部自然抬高。", holdSeconds: 120, requiresPhoto: true, photoCount: 3),
                     CheckStep(id: "a5", title: "背身跪姿观察", instruction: "保持背身跪姿撅起臀部，双手向后轻轻分开臀部，让镜头从后方完整观察肛门状态与括约肌情况。", holdSeconds: 300, requiresPhoto: true, photoCount: 4),
-                    CheckStep(id: "a6", title: "收尾", instruction: "缓慢恢复舒适姿势，检查即将结束，等待医生端确认。", holdSeconds: 60, requiresPhoto: true, photoCount: 1),
+                    CheckStep(id: "a6", title: "收尾", instruction: "缓慢恢复舒适姿势，检查即将结束，等待医生工作站确认。", holdSeconds: 60, requiresPhoto: true, photoCount: 1),
                 ],
                 isEnabled: true, sortIndex: 4
             ),
@@ -93,7 +93,7 @@ extension SystemConfig {
                     CheckStep(id: "s4", title: "深蹲", instruction: "双脚与肩同宽，缓慢下蹲至大腿与地面平行，再站起，重复五次，膝盖不要内扣。", holdSeconds: 60, requiresPhoto: true, photoCount: 3),
                     CheckStep(id: "s5", title: "平衡与协调", instruction: "请单脚站立十秒后换脚，随后闭眼原地踏步，展示平衡能力。", holdSeconds: 60, requiresPhoto: true, photoCount: 2),
                     CheckStep(id: "s6", title: "床上动作", instruction: "请在床上平躺，完成仰卧起坐三次，随后俯卧做小燕飞三次，展示腰背肌力。", holdSeconds: 75, requiresPhoto: true, photoCount: 3),
-                    CheckStep(id: "s7", title: "缓冲与收尾", instruction: "请平躺放松，调整呼吸，动作检查即将结束，等待医生端确认。", holdSeconds: 60, requiresPhoto: true, photoCount: 1),
+                    CheckStep(id: "s7", title: "缓冲与收尾", instruction: "请平躺放松，调整呼吸，动作检查即将结束，等待医生工作站确认。", holdSeconds: 60, requiresPhoto: true, photoCount: 1),
                 ],
                 isEnabled: true, sortIndex: 6
             ),
@@ -105,7 +105,7 @@ extension SystemConfig {
         2. 所有照片、视频、缩略图、报告与签名均使用 AES-256-GCM 逐块真加密；密钥存放于系统钥匙串，标记为“仅本机、解锁后可用”，不会同步或迁移。
         3. 影像在播放时按需解密到内存，不在磁盘留下明文缓存；播放结束即安全擦除临时文件。
         4. 删除相册会先销毁该相册的数据密钥（加密擦除），再覆写并删除所有文件，同时取消正在进行的体检，各端同步移除。
-        5. 进入体检端、报告端需要密钥或生物识别验证；退出、切换标签或切到后台都会重新锁定。
+        5. 进入体检中心与报告中心无需密码；退出这两个模块时需要密钥或生物识别验证，且可随时取消并留在当前模块。
         6. 你可以随时导出自己的全部数据；本应用不会在未经你确认的情况下联网传输任何影像。
         """,
         complianceText: """
@@ -113,7 +113,7 @@ extension SystemConfig {
 
         · 本次检查为自愿参与的个人健康自查，你可以随时中止。
         · 检查全程由本人独立完成，影像仅用于生成个人报告。
-        · 请如实填写个人信息，确保影像清晰、完整，以便医生端作出准确判断。
+        · 请如实填写个人信息，确保影像清晰、完整，以便医生工作站作出准确判断。
         · 检查结果不构成医疗诊断；如有异常，请前往正规医疗机构就诊。
         · 未满法定成年年龄者禁止使用本应用。
         · 所有影像为高度敏感个人信息，请妥善保管设备与密钥。

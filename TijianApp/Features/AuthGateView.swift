@@ -1,110 +1,119 @@
 import SwiftUI
 import LocalAuthentication
 
-struct AuthGateView: View {
+/// Presented ONLY when leaving the exam/report modules. Entering is always
+/// frictionless. Provides a cancel button and keeps the footnote out of the
+/// keyboard area by using safeAreaInset instead of pinning it to the bottom.
+struct ExitGateView: View {
     @EnvironmentObject var auth: AuthManager
+    let onVerified: () -> Void
+    let onCancel: () -> Void
+
     @State private var code = ""
     @State private var confirm = ""
     @State private var settingUp = false
     @State private var message = ""
-    @State private var showBiometric = false
+
+    private var isSetup: Bool { settingUp || !auth.isPasscodeSet }
 
     var body: some View {
         ZStack {
             Theme.bg.ignoresSafeArea()
-            VStack(spacing: 28) {
-                Spacer()
+            ScrollView {
+                VStack(spacing: 20) {
+                    Spacer(minLength: 30)
 
-                Image(systemName: "lock.shield.fill")
-                    .font(.system(size: 64))
-                    .foregroundStyle(LinearGradient(colors: [Theme.accent, Theme.accent2],
-                                                    startPoint: .topLeading, endPoint: .bottomTrailing))
+                    Image(systemName: "lock.shield.fill")
+                        .font(.system(size: 56))
+                        .foregroundStyle(LinearGradient(colors: [Theme.accent, Theme.accent2],
+                                                        startPoint: .topLeading, endPoint: .bottomTrailing))
 
-                Text(settingUp ? "设置进入密钥" : "验证身份")
-                    .font(.title.bold()).foregroundColor(Theme.text)
-                Text(settingUp ? "首次进入需要设置至少 6 位密钥，请牢记" : "请输入密钥或使用生物识别")
-                    .font(.subheadline).foregroundColor(Theme.text2)
-                    .multilineTextAlignment(.center)
+                    Text(isSetup ? "设置退出密钥" : "验证后退出")
+                        .font(.title2.bold()).foregroundColor(Theme.text)
+                    Text(isSetup ? "首次退出需设置至少 6 位密钥，请牢记" : "请输入密钥或验证生物识别以退出当前模块")
+                        .font(.subheadline).foregroundColor(Theme.text2)
+                        .multilineTextAlignment(.center)
 
-                if auth.isPasscodeSet || settingUp {
-                    SecureField("密钥", text: $code)
-                        .textContentType(.password)
-                        .keyboardType(.numberPad)
-                        .padding()
-                        .background(Theme.surface2)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                        .foregroundColor(Theme.text)
-                        .accessibilityLabel("密钥输入框")
-
-                    if settingUp {
-                        SecureField("再次确认密钥", text: $confirm)
-                            .textContentType(.password)
-                            .keyboardType(.numberPad)
-                            .padding()
-                            .background(Theme.surface2)
+                    VStack(spacing: 14) {
+                        SecureField("密钥", text: $code)
+                            .textContentType(.password).keyboardType(.numberPad)
+                            .padding(14).background(Theme.surface2)
                             .clipShape(RoundedRectangle(cornerRadius: 12))
                             .foregroundColor(Theme.text)
-                            .accessibilityLabel("确认密钥输入框")
-                    }
+                            .accessibilityLabel("密钥输入框")
 
-                    if !message.isEmpty {
-                        Text(message).font(.footnote).foregroundColor(Theme.danger)
-                    }
+                        if isSetup {
+                            SecureField("再次确认密钥", text: $confirm)
+                                .textContentType(.password).keyboardType(.numberPad)
+                                .padding(14).background(Theme.surface2)
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                                .foregroundColor(Theme.text)
+                                .accessibilityLabel("确认密钥输入框")
+                        }
 
-                    Button(action: submit) {
-                        Text(settingUp ? "确认设置" : "进入")
-                            .primaryButton()
-                    }
+                        if !message.isEmpty {
+                            Text(message).font(.footnote).foregroundColor(Theme.danger)
+                        }
 
-                    if auth.biometricAvailable() && !settingUp {
-                        Button {
-                            Task {
-                                do {
-                                    try await auth.authenticateBiometric()
-                                    auth.unlock()
-                                } catch { message = "生物识别未通过" }
+                        Button(action: submit) {
+                            Text(isSetup ? "设置并退出" : "验证并退出").primaryButton()
+                        }
+
+                        if auth.biometricAvailable() && !isSetup {
+                            Button {
+                                Task {
+                                    do {
+                                        try await auth.authenticateBiometric(reason: "验证身份以退出当前模块")
+                                        onVerified()
+                                    } catch {
+                                        message = "生物识别未通过，请用密钥"
+                                    }
+                                }
+                            } label: {
+                                Label(auth.biometryType() == .faceID ? "使用面容 ID 退出" : "使用触控 ID 退出",
+                                      systemImage: auth.biometryType() == .faceID ? "faceid" : "touchid")
+                                .foregroundColor(Theme.accent)
+                                .frame(maxWidth: .infinity, minHeight: 44)
                             }
-                        } label: {
-                            Label(auth.biometryType() == .faceID ? "使用面容 ID" : "使用触控 ID",
-                                  systemImage: auth.biometryType() == .faceID ? "faceid" : "touchid")
-                            .foregroundColor(Theme.accent)
-                            .frame(maxWidth: .infinity, minHeight: 44)
+                        }
+
+                        if auth.isLockedOut(), let deadline = auth.lockoutDeadline() {
+                            Text("尝试次数过多，请等待 \(deadline, style: .time) 后重试")
+                                .font(.footnote).foregroundColor(Theme.danger)
                         }
                     }
 
-                    if auth.isLockedOut(), let deadline = auth.lockoutDeadline() {
-                        Text("尝试次数过多，请等待 \(deadline, style: .time) 后重试")
-                            .font(.footnote).foregroundColor(Theme.danger)
+                    // Explicit cancel: stay in the current module.
+                    Button(action: onCancel) {
+                        Text("取消，返回当前模块").foregroundColor(Theme.text2)
+                            .frame(maxWidth: .infinity, minHeight: 44)
                     }
-                } else {
-                    Button { settingUp = true } label: {
-                        Text("设置密钥").primaryButton()
-                    }
-                }
+                    .accessibilityLabel("取消退出")
 
-                Spacer()
-                Text("所有数据仅存于本机，采用 AES-256-GCM 加密")
-                    .font(.caption).foregroundColor(Theme.text2.opacity(0.7))
+                    Spacer(minLength: 20)
+                }
+                .padding(.horizontal, 28)
             }
-            .padding(32)
+            .scrollDismissesKeyboard(.interactively)
+            .safeAreaInset(edge: .bottom) {
+                Text("影像仅存本机 · 全程加密")
+                    .font(.caption).foregroundColor(Theme.text2.opacity(0.7))
+                    .frame(maxWidth: .infinity).padding(.vertical, 8)
+            }
         }
-        .onAppear { showBiometric = auth.biometricAvailable() }
     }
 
     private func submit() {
-        if settingUp {
+        if isSetup {
             guard code.count >= 6 else { message = "密钥至少 6 位"; return }
             guard code == confirm else { message = "两次输入不一致"; return }
             do {
                 try auth.setPasscode(code)
-                settingUp = false
-                message = "密钥已设置，请重新输入以进入"
-                code = ""; confirm = ""
+                onVerified()
             } catch { message = "设置失败" }
         } else {
             if auth.verifyPasscode(code) {
-                auth.unlock()
-                code = ""
+                onVerified()
             } else {
                 message = "密钥错误，剩余 \(auth.remainingAttempts()) 次"
                 code = ""

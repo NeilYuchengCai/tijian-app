@@ -91,7 +91,7 @@ struct DoctorAlbumView: View {
             if u.status == .inProgress || u.status == .awaitingDoctor { u.status = .completed }
             albums.updateSession(u)
         }
-        GuidanceManager.shared.speak("本次检查已由医生端确认结束")
+        GuidanceManager.shared.speak("本次检查已由医生工作站确认结束")
     }
 }
 

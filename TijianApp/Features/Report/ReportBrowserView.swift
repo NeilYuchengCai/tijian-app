@@ -15,7 +15,7 @@ struct ReportBrowserView: View {
                     VStack(spacing: 16) {
                         Image(systemName: "doc.text.magnifyingglass").font(.system(size: 60)).foregroundColor(Theme.text2)
                         Text("暂无报告").font(.title2.bold()).foregroundColor(Theme.text)
-                        Text("医生端撰写并生成报告后，会显示在这里")
+                        Text("医生工作站撰写并生成报告后，会显示在这里")
                             .font(.subheadline).foregroundColor(Theme.text2)
                     }
                 } else {
@@ -39,7 +39,7 @@ struct ReportBrowserView: View {
                     .listStyle(.plain).scrollContentBackground(.hidden)
                 }
             }
-            .navigationTitle("报告端")
+            .navigationTitle("报告中心")
             .navigationDestination(for: String.self) { rid in
                 if let report = albums.reports.values.first(where: { $0.id == rid }) {
                     ReportDetailView(report: report)

@@ -16,7 +16,7 @@ struct DoctorHomeView: View {
                 Theme.bg.ignoresSafeArea()
                 VStack(spacing: 0) {
                     HStack {
-                        Text("医生端").font(.largeTitle.bold()).foregroundColor(Theme.text)
+                        Text("医生工作站").font(.largeTitle.bold()).foregroundColor(Theme.text)
                         Spacer()
                         Button { showConfig = true } label: {
                             Image(systemName: "gearshape").font(.title2).foregroundColor(Theme.text)
