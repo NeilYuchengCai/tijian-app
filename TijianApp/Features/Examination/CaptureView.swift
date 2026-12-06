@@ -174,19 +174,19 @@ struct CaptureView: View {
         errorMessage = ""
         guidance.speak(captions.first ?? instruction)
         let url = StorageManager.shared.tempURL(for: "seg-\(UUID().uuidString).mov")
-        capture.startRecording(to: url) { [weak self] result in
-            guard let self else { return }
-            if let u = result {
-                self.segments.append(u)
-                self.guidance.speak("本段拍摄完成，可继续补拍或点击完成")
-            } else {
-                self.errorMessage = "本段录制失败，请重试"
+        capture.startRecording(to: url) { result in
+            DispatchQueue.main.async {
+                if let u = result {
+                    segments.append(u)
+                    guidance.speak("本段拍摄完成，可继续补拍或点击完成")
+                } else {
+                    errorMessage = "本段录制失败，请重试"
+                }
             }
         }
         for (i, line) in captions.dropFirst().enumerated() {
-            let t = Timer.scheduledTimer(withTimeInterval: Double((i + 1) * 12), repeats: false) { [weak self] _ in
-                guard let self, self.capture.isRecording else { return }
-                self.guidance.speak(line)
+            let t = Timer.scheduledTimer(withTimeInterval: Double((i + 1) * 12), repeats: false) { _ in
+                if capture.isRecording { guidance.speak(line) }
             }
             timers.append(t)
         }
