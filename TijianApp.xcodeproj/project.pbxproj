@@ -10,6 +10,7 @@
 		3C06FB5A1281537B83F0E20F /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE24C424704D5A25AAF06BB3 /* App.swift */; };
 		FAF2AB9DDEC85119BBD2CB6F /* AlbumManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 411E438C75E85AD09BBBE230 /* AlbumManager.swift */; };
 		A0FA7D006DE35E6DB38F6228 /* AuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34828E5D86305EDABAFFE692 /* AuthManager.swift */; };
+		577D02E51B2D5A00A83F8802 /* BridgePort.swift in Sources */ = {isa = PBXBuildFile; fileRef = C07B29D720D454289992F036 /* BridgePort.swift */; };
 		EC5D0DAE5E1C5059A338FC91 /* CryptoManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 289EF12F68C65F3883E7F68D /* CryptoManager.swift */; };
 		BC581F0E87E65F91B51BEB64 /* DefaultConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45F11A4E5605532EA8DD0B87 /* DefaultConfig.swift */; };
 		C50FE4D8429B52FC9AD00782 /* EncryptedResourceLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E81AEF6138254D1939896D2 /* EncryptedResourceLoader.swift */; };
@@ -21,7 +22,9 @@
 		28482C7FF3E65C43A05D2FEC /* StorageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FC42787734A5A43B1BCBC43 /* StorageManager.swift */; };
 		C43F73D63F9655A59B3ED1F7 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DB1F1F6C40956D4872781C0 /* Theme.swift */; };
 		0FCA169494F2533DA867300D /* VideoPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29520D363B315CB4A0E8A23C /* VideoPipeline.swift */; };
+		BA1DAC470B8054E486E311A1 /* AppEntryGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8848F3CE2D505777A5ED4371 /* AppEntryGateView.swift */; };
 		C341674456F9520ABA71B863 /* AuthGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BEA93B134D75B218B960DDB /* AuthGateView.swift */; };
+		ECD3930054E75D8A93636867 /* BridgeImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D37DD5FE357252BA9D5590E4 /* BridgeImportView.swift */; };
 		5D7735923E245F6AAB57FCFF /* AssetDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 670BC475B77956549D726326 /* AssetDetailView.swift */; };
 		0BEC59E16FCE522AA11834A8 /* ConfigEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E618C60ABDA50F7A86F865F /* ConfigEditorView.swift */; };
 		7BE0DAD58DF857A5BFCD02CF /* DoctorAlbumView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C4B6F7483BF518F914D579B /* DoctorAlbumView.swift */; };
@@ -39,6 +42,7 @@
 		4A7CAC52A3785BA29199A586 /* SignatureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EAB8BE946825DA190B536BF /* SignatureView.swift */; };
 		F05E447F0D035CC29E10CD93 /* UndressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F31ABBEDE68A575995F32177 /* UndressView.swift */; };
 		FF9FDD2235895D51A895331B /* VerificationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B60F22B7EE3508C9B78BE2C /* VerificationView.swift */; };
+		B6F1429FCC475D65AC59DC95 /* LaunchAnimationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37FA1EDCE9C8551BA400A2E3 /* LaunchAnimationView.swift */; };
 		C937F908D0625DB2A2876104 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 713B9AC051F954F7BF2742D0 /* LibraryView.swift */; };
 		E1C41FE78FFD5717B8FEAAC9 /* ModuleExit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8BD5D0E95DD5953B976B4B4 /* ModuleExit.swift */; };
 		C989657F45D256B0A0DE3161 /* ReportBrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE0625E1ED85F2B84A4AB0B /* ReportBrowserView.swift */; };
@@ -52,6 +56,7 @@
 		CE24C424704D5A25AAF06BB3 /* App.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App.swift"; sourceTree = "<group>"; };
 		411E438C75E85AD09BBBE230 /* AlbumManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AlbumManager.swift"; sourceTree = "<group>"; };
 		34828E5D86305EDABAFFE692 /* AuthManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AuthManager.swift"; sourceTree = "<group>"; };
+		C07B29D720D454289992F036 /* BridgePort.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BridgePort.swift"; sourceTree = "<group>"; };
 		289EF12F68C65F3883E7F68D /* CryptoManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CryptoManager.swift"; sourceTree = "<group>"; };
 		45F11A4E5605532EA8DD0B87 /* DefaultConfig.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DefaultConfig.swift"; sourceTree = "<group>"; };
 		9E81AEF6138254D1939896D2 /* EncryptedResourceLoader.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EncryptedResourceLoader.swift"; sourceTree = "<group>"; };
@@ -63,7 +68,9 @@
 		1FC42787734A5A43B1BCBC43 /* StorageManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StorageManager.swift"; sourceTree = "<group>"; };
 		7DB1F1F6C40956D4872781C0 /* Theme.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Theme.swift"; sourceTree = "<group>"; };
 		29520D363B315CB4A0E8A23C /* VideoPipeline.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VideoPipeline.swift"; sourceTree = "<group>"; };
+		8848F3CE2D505777A5ED4371 /* AppEntryGateView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppEntryGateView.swift"; sourceTree = "<group>"; };
 		1BEA93B134D75B218B960DDB /* AuthGateView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AuthGateView.swift"; sourceTree = "<group>"; };
+		D37DD5FE357252BA9D5590E4 /* BridgeImportView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BridgeImportView.swift"; sourceTree = "<group>"; };
 		670BC475B77956549D726326 /* AssetDetailView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AssetDetailView.swift"; sourceTree = "<group>"; };
 		3E618C60ABDA50F7A86F865F /* ConfigEditorView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ConfigEditorView.swift"; sourceTree = "<group>"; };
 		8C4B6F7483BF518F914D579B /* DoctorAlbumView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DoctorAlbumView.swift"; sourceTree = "<group>"; };
@@ -81,6 +88,7 @@
 		6EAB8BE946825DA190B536BF /* SignatureView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SignatureView.swift"; sourceTree = "<group>"; };
 		F31ABBEDE68A575995F32177 /* UndressView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UndressView.swift"; sourceTree = "<group>"; };
 		9B60F22B7EE3508C9B78BE2C /* VerificationView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VerificationView.swift"; sourceTree = "<group>"; };
+		37FA1EDCE9C8551BA400A2E3 /* LaunchAnimationView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LaunchAnimationView.swift"; sourceTree = "<group>"; };
 		713B9AC051F954F7BF2742D0 /* LibraryView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LibraryView.swift"; sourceTree = "<group>"; };
 		E8BD5D0E95DD5953B976B4B4 /* ModuleExit.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ModuleExit.swift"; sourceTree = "<group>"; };
 		ACE0625E1ED85F2B84A4AB0B /* ReportBrowserView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReportBrowserView.swift"; sourceTree = "<group>"; };
@@ -137,6 +145,7 @@
 			children = (
 				411E438C75E85AD09BBBE230 /* AlbumManager.swift */,
 				34828E5D86305EDABAFFE692 /* AuthManager.swift */,
+				C07B29D720D454289992F036 /* BridgePort.swift */,
 				289EF12F68C65F3883E7F68D /* CryptoManager.swift */,
 				45F11A4E5605532EA8DD0B87 /* DefaultConfig.swift */,
 				9E81AEF6138254D1939896D2 /* EncryptedResourceLoader.swift */,
@@ -159,7 +168,10 @@
 				81346CF0A5655089B1CCDCE0 /* Doctor */,
 				70D01DAC21FB5A829E5AD79B /* Report */,
 				90031986F4405FF88C52AADB /* Library */,
+				8848F3CE2D505777A5ED4371 /* AppEntryGateView.swift */,
 				1BEA93B134D75B218B960DDB /* AuthGateView.swift */,
+				D37DD5FE357252BA9D5590E4 /* BridgeImportView.swift */,
+				37FA1EDCE9C8551BA400A2E3 /* LaunchAnimationView.swift */,
 				E8BD5D0E95DD5953B976B4B4 /* ModuleExit.swift */,
 				2A38A019D2415A119F09323D /* RootView.swift */,
 			);
@@ -286,6 +298,7 @@
 				3C06FB5A1281537B83F0E20F /* in Sources */,
 				FAF2AB9DDEC85119BBD2CB6F /* in Sources */,
 				A0FA7D006DE35E6DB38F6228 /* in Sources */,
+				577D02E51B2D5A00A83F8802 /* in Sources */,
 				EC5D0DAE5E1C5059A338FC91 /* in Sources */,
 				BC581F0E87E65F91B51BEB64 /* in Sources */,
 				C50FE4D8429B52FC9AD00782 /* in Sources */,
@@ -297,7 +310,9 @@
 				28482C7FF3E65C43A05D2FEC /* in Sources */,
 				C43F73D63F9655A59B3ED1F7 /* in Sources */,
 				0FCA169494F2533DA867300D /* in Sources */,
+				BA1DAC470B8054E486E311A1 /* in Sources */,
 				C341674456F9520ABA71B863 /* in Sources */,
+				ECD3930054E75D8A93636867 /* in Sources */,
 				5D7735923E245F6AAB57FCFF /* in Sources */,
 				0BEC59E16FCE522AA11834A8 /* in Sources */,
 				7BE0DAD58DF857A5BFCD02CF /* in Sources */,
@@ -315,6 +330,7 @@
 				4A7CAC52A3785BA29199A586 /* in Sources */,
 				F05E447F0D035CC29E10CD93 /* in Sources */,
 				FF9FDD2235895D51A895331B /* in Sources */,
+				B6F1429FCC475D65AC59DC95 /* in Sources */,
 				C937F908D0625DB2A2876104 /* in Sources */,
 				E1C41FE78FFD5717B8FEAAC9 /* in Sources */,
 				C989657F45D256B0A0DE3161 /* in Sources */,

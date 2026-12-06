@@ -95,11 +95,6 @@ struct ExitGateView: View {
                 .padding(.horizontal, 28)
             }
             .scrollDismissesKeyboard(.interactively)
-            .safeAreaInset(edge: .bottom) {
-                Text("影像仅存本机 · 全程加密")
-                    .font(.caption).foregroundColor(Theme.text2.opacity(0.7))
-                    .frame(maxWidth: .infinity).padding(.vertical, 8)
-            }
         }
     }
 
