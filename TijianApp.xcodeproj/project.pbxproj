@@ -15,6 +15,7 @@
 		BC581F0E87E65F91B51BEB64 /* DefaultConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45F11A4E5605532EA8DD0B87 /* DefaultConfig.swift */; };
 		C50FE4D8429B52FC9AD00782 /* EncryptedResourceLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E81AEF6138254D1939896D2 /* EncryptedResourceLoader.swift */; };
 		47D2D557498B57688812FA5E /* GuidanceManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EBD049264A45F74B659740F /* GuidanceManager.swift */; };
+		E62A011B6B8653E7AF569B92 /* HealthPacketBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F74369161CAB53EBA6629E6C /* HealthPacketBuilder.swift */; };
 		1810CB28AFE958F18D5D0BC9 /* KeychainManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62369033DE7A5240993DD666 /* KeychainManager.swift */; };
 		8E0583C40D3651938887BE3F /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8ACD29EA2B045072AECA2DF3 /* Models.swift */; };
 		00B30D9A31375A1B962A5768 /* NetworkSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A8CEC5EEB9B54389D5B8B7E /* NetworkSync.swift */; };
@@ -48,6 +49,7 @@
 		C989657F45D256B0A0DE3161 /* ReportBrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE0625E1ED85F2B84A4AB0B /* ReportBrowserView.swift */; };
 		ED9F3CC752B75F9891ABCDEA /* ReportDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4886996B7F45EB5819EC17A /* ReportDetailView.swift */; };
 		D53CFAFC317057DB8F267AAC /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A38A019D2415A119F09323D /* RootView.swift */; };
+		B4E45B8D90C25CFBB00925F0 /* ShareSheetBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11A3F334F62558E692AAB84F /* ShareSheetBridge.swift */; };
 		4B2377EEFC8850CBA5C16376 /* Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 769A9239EC6359DC83BFBDA6 /* Info.plist */; };
 		5755978C2FFB5B6B8EEBB6D4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A128FD0FE53255DCB5639A17 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
@@ -61,6 +63,7 @@
 		45F11A4E5605532EA8DD0B87 /* DefaultConfig.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DefaultConfig.swift"; sourceTree = "<group>"; };
 		9E81AEF6138254D1939896D2 /* EncryptedResourceLoader.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EncryptedResourceLoader.swift"; sourceTree = "<group>"; };
 		7EBD049264A45F74B659740F /* GuidanceManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GuidanceManager.swift"; sourceTree = "<group>"; };
+		F74369161CAB53EBA6629E6C /* HealthPacketBuilder.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HealthPacketBuilder.swift"; sourceTree = "<group>"; };
 		62369033DE7A5240993DD666 /* KeychainManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "KeychainManager.swift"; sourceTree = "<group>"; };
 		8ACD29EA2B045072AECA2DF3 /* Models.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models.swift"; sourceTree = "<group>"; };
 		6A8CEC5EEB9B54389D5B8B7E /* NetworkSync.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NetworkSync.swift"; sourceTree = "<group>"; };
@@ -94,6 +97,7 @@
 		ACE0625E1ED85F2B84A4AB0B /* ReportBrowserView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReportBrowserView.swift"; sourceTree = "<group>"; };
 		C4886996B7F45EB5819EC17A /* ReportDetailView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReportDetailView.swift"; sourceTree = "<group>"; };
 		2A38A019D2415A119F09323D /* RootView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RootView.swift"; sourceTree = "<group>"; };
+		11A3F334F62558E692AAB84F /* ShareSheetBridge.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShareSheetBridge.swift"; sourceTree = "<group>"; };
 		A5855B86559D54B8A14132B9 /* TijianApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TijianApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		769A9239EC6359DC83BFBDA6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		FF12D99E876A5BA2B69B4345 /* TijianApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TijianApp.entitlements; sourceTree = "<group>"; };
@@ -150,6 +154,7 @@
 				45F11A4E5605532EA8DD0B87 /* DefaultConfig.swift */,
 				9E81AEF6138254D1939896D2 /* EncryptedResourceLoader.swift */,
 				7EBD049264A45F74B659740F /* GuidanceManager.swift */,
+				F74369161CAB53EBA6629E6C /* HealthPacketBuilder.swift */,
 				62369033DE7A5240993DD666 /* KeychainManager.swift */,
 				8ACD29EA2B045072AECA2DF3 /* Models.swift */,
 				6A8CEC5EEB9B54389D5B8B7E /* NetworkSync.swift */,
@@ -174,6 +179,7 @@
 				37FA1EDCE9C8551BA400A2E3 /* LaunchAnimationView.swift */,
 				E8BD5D0E95DD5953B976B4B4 /* ModuleExit.swift */,
 				2A38A019D2415A119F09323D /* RootView.swift */,
+				11A3F334F62558E692AAB84F /* ShareSheetBridge.swift */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -303,6 +309,7 @@
 				BC581F0E87E65F91B51BEB64 /* in Sources */,
 				C50FE4D8429B52FC9AD00782 /* in Sources */,
 				47D2D557498B57688812FA5E /* in Sources */,
+				E62A011B6B8653E7AF569B92 /* in Sources */,
 				1810CB28AFE958F18D5D0BC9 /* in Sources */,
 				8E0583C40D3651938887BE3F /* in Sources */,
 				00B30D9A31375A1B962A5768 /* in Sources */,
@@ -336,6 +343,7 @@
 				C989657F45D256B0A0DE3161 /* in Sources */,
 				ED9F3CC752B75F9891ABCDEA /* in Sources */,
 				D53CFAFC317057DB8F267AAC /* in Sources */,
+				B4E45B8D90C25CFBB00925F0 /* in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

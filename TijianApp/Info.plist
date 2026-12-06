@@ -66,5 +66,15 @@
 	<false/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key><string>com.vidland.healthpacket</string>
+			<key>UTTypeDescription</key><string>维兰德体检单</string>
+			<key>UTTypeConformsTo</key><array><string>public.data</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict><key>public.filename-extension</key><array><string>vdlhealth</string></array></dict>
+		</dict>
+	</array>
 </dict>
 </plist>

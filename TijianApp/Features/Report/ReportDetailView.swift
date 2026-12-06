@@ -7,6 +7,9 @@ struct ReportDetailView: View {
     @State private var longImage: UIImage?
     @State private var shortImages: [(id: String, image: UIImage)] = []
     @State private var exportItems: [UIImage]?
+    @State private var sendURL: URL?
+    @State private var sendMessage = ""
+    @State private var showSendMessage = false
 
     private func loadImage(_ assetID: String) -> UIImage? {
         guard let key = try? CryptoManager.shared.albumKey(for: report.albumID, create: false),
@@ -63,6 +66,16 @@ struct ReportDetailView: View {
                         }
                     }
 
+                    Button {
+                        sendToVidland()
+                    } label: {
+                        Label("送到维兰德（加密交接）", systemImage: "arrow.triangle.2.circlepath.circle.fill")
+                            .font(.subheadline).foregroundColor(Theme.accent2)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .background(Theme.surface2)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                    }
+
                     if let longID = report.longImageID {
                         Button {
                             if longImage == nil { longImage = loadImage(longID) }
@@ -102,6 +115,17 @@ struct ReportDetailView: View {
                 ExportSheet(images: items) { exportItems = nil }
             }
         }
+        .sheet(isPresented: Binding(
+            get: { sendURL != nil },
+            set: { if !$0 { if let u = sendURL { HealthPacketBuilder.shared.cleanup(u) }; sendURL = nil } }
+        )) {
+            if let u = sendURL {
+                PacketShareSheet(url: u) { if let x = sendURL { HealthPacketBuilder.shared.cleanup(x) }; sendURL = nil }
+            }
+        }
+        .alert("体检单交接", isPresented: $showSendMessage) {
+            Button("知道了", role: .cancel) {}
+        } message: { Text(sendMessage) }
         .onAppear {
             if shortImages.isEmpty {
                 for id in report.shortImageIDs {
@@ -116,6 +140,7 @@ struct ReportDetailView: View {
 struct ExportSheet: View {
     let images: [UIImage]
     let done: () -> Void
+    @State private var showShare = false
     var body: some View {
         NavigationStack {
             ZStack {
@@ -142,14 +167,39 @@ struct ExportSheet: View {
                     Label("分享 / 保存到相册", systemImage: "square.and.arrow.up").primaryButton()
                 }.padding(20)
             }
+            .fullScreenCover(isPresented: $showShare) {
+                ShareSheetBridge(items: images) { showShare = false }
+                    .background(Theme.bg.ignoresSafeArea())
+            }
         }
     }
 
-    private func share(_ images: [UIImage]) {
-        let vc = UIActivityViewController(activityItems: images, applicationActivities: nil)
-        if let window = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-           let root = window.windows.first?.rootViewController {
-            root.present(vc, animated: true)
+    private func share(_ images: [UIImage]) { showShare = true }
+}
+
+
+extension ReportDetailView {
+    private func sendToVidland() {
+        var imgs: [UIImage] = shortImages.map { $0.image }
+        if let longID = report.longImageID, let img = loadImage(longID) { imgs.insert(img, at: 0) }
+        do {
+            let url = try HealthPacketBuilder.shared.build(
+                images: imgs, subjectRef: report.sessionID,
+                note: "报告 \(report.id)")
+            sendURL = url
+        } catch {
+            sendMessage = error.localizedDescription
+            showSendMessage = true
         }
+    }
+}
+
+/// 用系统「打开方式」把 .vdlhealth 交给维兰德。
+struct PacketShareSheet: View {
+    let url: URL
+    let done: () -> Void
+    var body: some View {
+        ShareSheetBridge(items: [url], onFinish: done)
+            .background(Theme.bg.ignoresSafeArea())
     }
 }
