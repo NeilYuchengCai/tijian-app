@@ -244,8 +244,14 @@ final class ReportRenderer {
            let d = try? crypto.open(Data(contentsOf: storage.mediaURL(for: a.encryptedFileName)), using: key) {
             face = UIImage(data: d)
         }
-        for a in reportAssets(albumID: albumID, key: key)
-            where a.kind == .photo && a.checkItemID != nil {
+        let all = reportAssets(albumID: albumID, key: key)
+        let chosen: [MediaAsset]
+        if !report.verificationPhotoIDs.isEmpty {
+            chosen = report.verificationPhotoIDs.compactMap { id in all.first { $0.id == id } }
+        } else {
+            chosen = all.filter { $0.kind == .photo && $0.checkItemID != nil }
+        }
+        for a in chosen {
             if let d = try? crypto.open(Data(contentsOf: storage.mediaURL(for: a.encryptedFileName)), using: key),
                let img = UIImage(data: d) { nude.append(img) }
         }
