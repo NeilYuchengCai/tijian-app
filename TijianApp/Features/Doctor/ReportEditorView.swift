@@ -10,6 +10,9 @@ struct ReportEditorView: View {
     @State private var generating = false
     @State private var framePickerFor: String?
     @State private var showFramePicker = false
+    @State private var verificationIDs: [String] = []
+    @State private var showVerificationPicker = false
+    @State private var showVerificationShoot = false
 
     private var sessions: [ExamSession] { albums.sessions(in: album.id) }
     private var allAssets: [MediaAsset] { albums.assets(in: album.id) }
@@ -44,6 +47,51 @@ struct ReportEditorView: View {
                                                    idNumber: "", phone: "", height: "", weight: "",
                                                    allergies: "", notes: "")
                         }.foregroundColor(Theme.accent)
+                    }
+
+                    Text("核验影像（医生可增删，打印在报告表头）")
+                        .font(.headline).foregroundColor(Theme.text)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 10) {
+                            ForEach(verificationIDs, id: \.self) { aid in
+                                ZStack(alignment: .topTrailing) {
+                                    if let a = allAssets.first(where: { $0.id == aid }),
+                                       let key = try? CryptoManager.shared.albumKey(for: album.id),
+                                       let data = try? CryptoManager.shared.open(
+                                           Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)),
+                                           using: key),
+                                       let img = UIImage(data: data) {
+                                        Image(uiImage: img).resizable().scaledToFill()
+                                            .frame(width: 96, height: 120).clipped()
+                                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                                    } else {
+                                        Rectangle().fill(Theme.surface2)
+                                            .frame(width: 96, height: 120)
+                                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                                    }
+                                    Button { verificationIDs.removeAll { $0 == aid } } label: {
+                                        Image(systemName: "xmark.circle.fill")
+                                            .foregroundColor(.red).background(Color.white.clipShape(Circle()))
+                                    }.offset(x: 5, y: -5)
+                                }
+                            }
+                            Button { showVerificationPicker = true } label: {
+                                VStack {
+                                    Image(systemName: "photo.on.rectangle.angled").font(.title2)
+                                    Text("从已有影像选").font(.caption2)
+                                }.foregroundColor(Theme.accent)
+                                .frame(width: 96, height: 120).background(Theme.surface2)
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                            }
+                            Button { showVerificationShoot = true } label: {
+                                VStack {
+                                    Image(systemName: "camera.fill").font(.title2)
+                                    Text("现场拍摄").font(.caption2)
+                                }.foregroundColor(Theme.accent)
+                                .frame(width: 96, height: 120).background(Theme.surface2)
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                            }
+                        }.padding(.vertical, 4)
                     }
 
                     Text("报告正文").font(.headline).foregroundColor(Theme.text)
@@ -93,9 +141,24 @@ struct ReportEditorView: View {
                 }
             }
         }
+        .sheet(isPresented: $showVerificationPicker) {
+            FramePickerView(assets: allAssets.filter { $0.kind == .photo }) { aid in
+                if !verificationIDs.contains(aid) { verificationIDs.append(aid) }
+            }
+        }
+        .sheet(isPresented: $showVerificationShoot) {
+            PhotoCaptureView(albumID: album.id) { asset in
+                albums.commitAsset(asset)
+                verificationIDs.append(asset.id)
+            }
+        }
         .onAppear {
             setupEntries()
             if subject == nil { subject = sessions.first?.personalInfo }
+            if verificationIDs.isEmpty {
+                verificationIDs = allAssets.filter { $0.kind == .photo && $0.checkItemID != nil }
+                    .prefix(4).map { $0.id }
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: .configChanged)) { _ in
             entries = []
@@ -135,7 +198,8 @@ struct ReportEditorView: View {
         let report = ExamReport(
             id: UUID().uuidString, albumID: album.id, sessionID: s.id,
             createdAt: Date(), author: author, summary: summary,
-            entries: entries, longImageID: nil, shortImageIDs: [], subjectInfo: subject
+            entries: entries, longImageID: nil, shortImageIDs: [],
+            subjectInfo: subject, verificationPhotoIDs: verificationIDs
         )
         DispatchQueue.global(qos: .userInitiated).async {
             do {
