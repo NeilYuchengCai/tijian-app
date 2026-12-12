@@ -24,7 +24,9 @@ final class ReportRenderer {
         let sections = buildSections(report: report, session: session, albumID: albumID, key: key)
         guard !sections.isEmpty else { throw ReportRenderError.emptyReport }
 
-        var totalHeight: CGFloat = 320
+        let header = renderCertificateHeader(report: report, session: session, albumID: albumID, key: key)
+        let headerH = header.size.height
+        var totalHeight: CGFloat = headerH + 40
         for s in sections { totalHeight += s.image.size.height + sectionGap }
         totalHeight += 160
 
@@ -33,9 +35,9 @@ final class ReportRenderer {
         let long = UIGraphicsImageRenderer(size: CGSize(width: width, height: totalHeight), format: format).image { ctx in
             UIColor.white.setFill()
             ctx.fill(CGRect(x: 0, y: 0, width: width, height: totalHeight))
-            drawHeader(ctx: ctx, report: report, session: session, width: width)
+            header.draw(at: CGPoint(x: 0, y: 0))
 
-            var y: CGFloat = 320
+            var y: CGFloat = headerH + 40
             for s in sections {
                 s.image.draw(at: CGPoint(x: pad, y: y))
                 y += s.image.size.height + sectionGap
@@ -55,6 +57,20 @@ final class ReportRenderer {
         try storage.saveCodable(longAsset, as: "asset.\(longID)", albumID: albumID)
 
         var shortIDs: [String] = []
+        // First short image is the formal header (personal info + face + nude frames).
+        let headerID = "reportshort-\(report.id)-header"
+        let headerName = "\(headerID).enc"
+        if let hd = header.jpegData(compressionQuality: 0.9) {
+            try crypto.seal(hd, using: key).write(to: storage.mediaURL(for: headerName), options: .atomic)
+            let ha = MediaAsset(
+                id: headerID, albumID: albumID, kind: .reportShort,
+                encryptedFileName: headerName, thumbFileName: nil, duration: nil,
+                createdAt: Date(), checkItemID: nil, stepIndex: 0, segmentIndex: -1,
+                caption: "个人信息与身份核验"
+            )
+            try storage.saveCodable(ha, as: "asset.\(headerID)", albumID: albumID)
+            shortIDs.append(headerID)
+        }
         for (i, s) in sections.enumerated() {
             let sid = "reportshort-\(report.id)-\(i)"
             let sname = "\(sid).enc"
@@ -88,33 +104,6 @@ final class ReportRenderer {
         report: ExamReport, session: ExamSession, albumID: String, key: SymmetricKey
     ) -> [Section] {
         var sections: [Section] = []
-
-        // Section 1 — personal information, always first.
-        if let info = session.personalInfo {
-            sections.append(Section(
-                image: renderPersonalInfo(info: info, session: session),
-                title: "个人信息", itemID: "personal"
-            ))
-        }
-
-        // Section 2 — face photo plus nude examination photos, side by side.
-        // These are the first images of the report, ahead of doctor entries.
-        var faceImages: [UIImage] = []
-        var nudeImages: [MediaAsset] = []
-        if let info = session.personalInfo,
-           let id = info.facePhotoID, let a = loadAsset(id: id, albumID: albumID),
-           let d = try? crypto.open(Data(contentsOf: storage.mediaURL(for: a.encryptedFileName)), using: key),
-           let img = UIImage(data: d) { faceImages.append(img) }
-        for asset in reportAssets(albumID: albumID, key: key)
-            where asset.kind == .photo && asset.checkItemID != nil {
-            nudeImages.append(asset)
-        }
-        if !faceImages.isEmpty || !nudeImages.isEmpty {
-            sections.append(Section(
-                image: renderIdentity(face: faceImages.first, nude: nudeImages, key: key, albumID: albumID),
-                title: "身份与影像核验", itemID: "identity"
-            ))
-        }
 
         for entry in report.entries {
             var frames: [UIImage] = []
