@@ -6,6 +6,7 @@ struct ReportEditorView: View {
     @State private var entries: [ReportEntry] = []
     @State private var summary = ""
     @State private var author = "医生"
+    @State private var subject: PersonalInfo?
     @State private var generating = false
     @State private var framePickerFor: String?
     @State private var showFramePicker = false
@@ -21,6 +22,31 @@ struct ReportEditorView: View {
                     Text("撰写体检报告").font(.title2.bold()).foregroundColor(Theme.text)
                     Text("已按配置生成报告模板，灰色条目为本次未勾选项目，可直接填写。")
                         .font(.caption).foregroundColor(Theme.text2)
+                    Text("受检人信息（医生可核对修订，将打印在报告表头）")
+                        .font(.headline).foregroundColor(Theme.text)
+                    if let subject {
+                        FormField(title: "姓名", text: Binding(get: { subject.fullName }, set: { self.subject?.fullName = $0 }))
+                        FormField(title: "性别", text: Binding(get: { subject.gender }, set: { self.subject?.gender = $0 }))
+                        DatePicker("出生日期", selection: Binding(
+                            get: { self.subject?.birthDate ?? Date() },
+                            set: { self.subject?.birthDate = $0 }
+                        ), displayedComponents: .date).colorScheme(.dark)
+                        FormField(title: "证件号码", text: Binding(get: { subject.idNumber }, set: { self.subject?.idNumber = $0 }))
+                        FormField(title: "联系电话", text: Binding(get: { subject.phone }, set: { self.subject?.phone = $0 }))
+                        FormField(title: "身高(cm)", text: Binding(get: { subject.height }, set: { self.subject?.height = $0 }))
+                        FormField(title: "体重(kg)", text: Binding(get: { subject.weight }, set: { self.subject?.weight = $0 }))
+                        FormField(title: "过敏史", text: Binding(get: { subject.allergies }, set: { self.subject?.allergies = $0 }))
+                        FormField(title: "备注", text: Binding(get: { subject.notes }, set: { self.subject?.notes = $0 }))
+                    } else {
+                        Text("受检者尚未填写个人信息，可直接新增").font(.caption).foregroundColor(Theme.text2)
+                        Button("新增受检人信息") {
+                            subject = PersonalInfo(fullName: "", gender: "", birthDate: Date(),
+                                                   idNumber: "", phone: "", height: "", weight: "",
+                                                   allergies: "", notes: "")
+                        }.foregroundColor(Theme.accent)
+                    }
+
+                    Text("报告正文").font(.headline).foregroundColor(Theme.text)
                     FormField(title: "报告医师", text: $author)
                     FormField(title: "总体结论（选填）", text: $summary)
 
@@ -67,7 +93,10 @@ struct ReportEditorView: View {
                 }
             }
         }
-        .onAppear { setupEntries() }
+        .onAppear {
+            setupEntries()
+            if subject == nil { subject = sessions.first?.personalInfo }
+        }
         .onReceive(NotificationCenter.default.publisher(for: .configChanged)) { _ in
             entries = []
             setupEntries()
@@ -106,7 +135,7 @@ struct ReportEditorView: View {
         let report = ExamReport(
             id: UUID().uuidString, albumID: album.id, sessionID: s.id,
             createdAt: Date(), author: author, summary: summary,
-            entries: entries, longImageID: nil, shortImageIDs: []
+            entries: entries, longImageID: nil, shortImageIDs: [], subjectInfo: subject
         )
         DispatchQueue.global(qos: .userInitiated).async {
             do {
