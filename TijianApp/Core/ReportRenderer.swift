@@ -89,23 +89,30 @@ final class ReportRenderer {
     ) -> [Section] {
         var sections: [Section] = []
 
-        // Identity section: face photo + one frame from dressed video + one
-        // frame from the nude verification video, placed side by side.
-        var identityFrames: [UIImage] = []
+        // Section 1 — personal information, always first.
         if let info = session.personalInfo {
-            if let id = info.facePhotoID, let a = loadAsset(id: id, albumID: albumID),
-               let d = try? crypto.open(Data(contentsOf: storage.mediaURL(for: a.encryptedFileName)), using: key),
-               let img = UIImage(data: d) { identityFrames.append(img) }
-            for vid in [info.dressedVideoID, info.verificationVideoID].compactMap({ $0 }) {
-                if let frame = frameFrom(videoID: vid, albumID: albumID, key: key) {
-                    identityFrames.append(frame)
-                }
-            }
-        }
-        if !identityFrames.isEmpty {
             sections.append(Section(
-                image: renderIdentity(frames: identityFrames, info: session.personalInfo),
-                title: "身份核验", itemID: "identity"
+                image: renderPersonalInfo(info: info, session: session),
+                title: "个人信息", itemID: "personal"
+            ))
+        }
+
+        // Section 2 — face photo plus nude examination photos, side by side.
+        // These are the first images of the report, ahead of doctor entries.
+        var faceImages: [UIImage] = []
+        var nudeImages: [UIImage] = []
+        if let info = session.personalInfo,
+           let id = info.facePhotoID, let a = loadAsset(id: id, albumID: albumID),
+           let d = try? crypto.open(Data(contentsOf: storage.mediaURL(for: a.encryptedFileName)), using: key),
+           let img = UIImage(data: d) { faceImages.append(img) }
+        for asset in reportAssets(albumID: albumID, key: key)
+            where asset.kind == .photo && asset.checkItemID != nil {
+            nudeImages.append(asset)
+        }
+        if !faceImages.isEmpty || !nudeImages.isEmpty {
+            sections.append(Section(
+                image: renderIdentity(face: faceImages.first, nude: nudeImages, key: key, albumID: albumID),
+                title: "身份与影像核验", itemID: "identity"
             ))
         }
 
@@ -155,6 +162,79 @@ final class ReportRenderer {
     }
 
     // MARK: - Drawing
+
+    private func reportAssets(albumID: String, key: SymmetricKey) -> [MediaAsset] {
+        guard let albums = try? storage.loadCodable([ExamAlbum].self, name: "albums"),
+              let target = albums.first(where: { $0.id == albumID }) else { return [] }
+        return target.assetIDs.compactMap { id in
+            try? storage.loadCodable(MediaAsset.self, name: "asset.\(id)", albumID: albumID)
+        }
+    }
+
+    private func renderPersonalInfo(info: PersonalInfo, session: ExamSession) -> UIImage {
+        let innerW = width - pad * 2
+        let h: CGFloat = 560
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: innerW, height: h))
+        return renderer.image { ctx in
+            UIColor(white: 0.96, alpha: 1).setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: innerW, height: h))
+            "个人信息".draw(at: CGPoint(x: 32, y: 24), withAttributes: [
+                .font: UIFont.boldSystemFont(ofSize: 34)
+            ])
+            let f = DateFormatter(); f.dateFormat = "yyyy年MM月dd日 HH:mm"
+            let rows = [
+                "姓名：\(info.fullName)",
+                "性别：\(info.gender)    出生日期：\(info.birthDate.formatted(date: .abbreviated, time: .omitted))",
+                "证件号码：\(info.idNumber)",
+                "联系电话：\(info.phone)",
+                "身高：\(info.height) cm    体重：\(info.weight) kg",
+                "过敏史：\(info.allergies.isEmpty ? "无" : info.allergies)",
+                "备注：\(info.notes.isEmpty ? "无" : info.notes)",
+                "知情同意签署：\(session.consentSignedAt.map { f.string(from: $0) } ?? "未签署")",
+            ]
+            for (i, row) in rows.enumerated() {
+                row.draw(at: CGPoint(x: 32, y: 84 + CGFloat(i) * 52), withAttributes: [
+                    .font: UIFont.systemFont(ofSize: 28), .foregroundColor: UIColor.darkText
+                ])
+            }
+        }
+    }
+
+    private func renderIdentity(face: UIImage?, nude: [MediaAsset], key: SymmetricKey, albumID: String) -> UIImage {
+        let innerW = width - pad * 2
+        let imgW: CGFloat = 260
+        let cols = 4
+        let gap: CGFloat = (innerW - 64 - imgW * CGFloat(cols)) / CGFloat(cols - 1)
+        let h: CGFloat = 520
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: innerW, height: h))
+        return renderer.image { ctx in
+            UIColor(white: 0.96, alpha: 1).setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: innerW, height: h))
+            "身份与影像核验".draw(at: CGPoint(x: 32, y: 24), withAttributes: [
+                .font: UIFont.boldSystemFont(ofSize: 34)
+            ])
+            var cells: [(String, UIImage?)] = [("正脸照片", face)]
+            for (i, a) in nude.prefix(3).enumerated() {
+                var img: UIImage?
+                if let d = try? crypto.open(
+                    Data(contentsOf: storage.mediaURL(for: a.encryptedFileName)), using: key
+                ) { img = UIImage(data: d) }
+                cells.append(("\(a.checkItemID ?? "检查")-\(i + 1)", img))
+            }
+            for (i, cell) in cells.enumerated() {
+                let x: CGFloat = 32 + CGFloat(i) * (imgW + gap)
+                if let img = cell.1 {
+                    img.draw(in: CGRect(x: x, y: 96, width: imgW, height: 340))
+                } else {
+                    UIColor(white: 0.88, alpha: 1).setFill()
+                    ctx.fill(CGRect(x: x, y: 96, width: imgW, height: 340))
+                }
+                cell.0.draw(at: CGPoint(x: x, y: 448), withAttributes: [
+                    .font: UIFont.systemFont(ofSize: 22), .foregroundColor: UIColor.darkGray
+                ])
+            }
+        }
+    }
 
     private func drawHeader(ctx: UIGraphicsImageRendererContext, report: ExamReport, session: ExamSession, width: CGFloat) {
         UIColor(white: 0.07, alpha: 1).setFill()
