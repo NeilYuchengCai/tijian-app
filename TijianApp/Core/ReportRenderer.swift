@@ -238,7 +238,8 @@ final class ReportRenderer {
 
         var face: UIImage?
         var nude: [UIImage] = []
-        if let info = session.personalInfo,
+        let effectiveInfo = report.subjectInfo ?? session.personalInfo
+        if let info = effectiveInfo,
            let id = info.facePhotoID, let a = loadAsset(id: id, albumID: albumID),
            let d = try? crypto.open(Data(contentsOf: storage.mediaURL(for: a.encryptedFileName)), using: key) {
             face = UIImage(data: d)
@@ -287,7 +288,7 @@ final class ReportRenderer {
             let tbl = UIBezierPath(rect: CGRect(x: 72, y: tableY, width: w - 144, height: tableH))
             tbl.lineWidth = 1.5; tbl.stroke()
 
-            let info = session.personalInfo
+            let info = report.subjectInfo ?? session.personalInfo
             let rows: [(String, String)] = [
                 ("姓　　名", info?.fullName ?? "—"),
                 ("性　　别", info?.gender ?? "—"),
