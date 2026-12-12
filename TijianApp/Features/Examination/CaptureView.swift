@@ -179,7 +179,11 @@ struct CaptureView: View {
 
     private func startSegment() {
         errorMessage = ""
-        guidance.speak(captions.first ?? instruction)
+        // One engine-driven sequence for the whole segment. No other speak()
+        // is allowed while recording, and the same script is synthesised into
+        // the video on finish, so narration is continuous and audible offline.
+        let script = [instruction] + captions
+        guidance.speakSequence(script)
         let url = StorageManager.shared.tempURL(for: "seg-\(UUID().uuidString).mov")
         capture.startRecording(to: url) { result in
             DispatchQueue.main.async {
@@ -187,22 +191,18 @@ struct CaptureView: View {
                     segments.append(u)
                     segmentDurations.append(capture.recordedDuration)
                     let done = Int(segmentDurations.reduce(0) { $0 + $1 })
-                    guidance.speak(done >= minSeconds ? "时长已达标，可点击完成或继续补拍" : "本段完成，当前共 \(done) 秒，仍需补拍至 \(minSeconds) 秒")
+                    // On-screen only: never speak over a running sequence.
+                    status = done >= minSeconds ? "时长已达标，可点击完成或继续补拍" : "本段完成，当前共 \(done) 秒，仍需补拍至 \(minSeconds) 秒"
                 } else {
                     errorMessage = "本段录制失败，请重试"
                 }
             }
         }
-        for (i, line) in captions.dropFirst().enumerated() {
-            let t = Timer.scheduledTimer(withTimeInterval: Double((i + 1) * 12), repeats: false) { _ in
-                if capture.isRecording { guidance.speak(line) }
-            }
-            timers.append(t)
-        }
     }
 
     private func stopSegment() {
         timers.forEach { $0.invalidate() }; timers.removeAll()
+        guidance.stop()
         capture.stopRecording()
     }
 
