@@ -225,6 +225,141 @@ final class ReportRenderer {
         }
     }
 
+    /// Formal document header: agency title, report number, personal
+    /// information table, face photo and nude verification frames — all in
+    /// the top block, ahead of the doctor's per-item entries.
+    private func renderCertificateHeader(
+        report: ExamReport, session: ExamSession, albumID: String, key: SymmetricKey
+    ) -> UIImage {
+        let w = width
+        let h: CGFloat = 1520
+        var format = UIGraphicsImageRendererFormat(); format.scale = 1
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: w, height: h), format: format)
+
+        var face: UIImage?
+        var nude: [UIImage] = []
+        if let info = session.personalInfo,
+           let id = info.facePhotoID, let a = loadAsset(id: id, albumID: albumID),
+           let d = try? crypto.open(Data(contentsOf: storage.mediaURL(for: a.encryptedFileName)), using: key) {
+            face = UIImage(data: d)
+        }
+        for a in reportAssets(albumID: albumID, key: key)
+            where a.kind == .photo && a.checkItemID != nil {
+            if let d = try? crypto.open(Data(contentsOf: storage.mediaURL(for: a.encryptedFileName)), using: key),
+               let img = UIImage(data: d) { nude.append(img) }
+        }
+
+        return renderer.image { ctx in
+            UIColor.white.setFill(); ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
+            UIColor(white: 0.55, alpha: 1).setStroke()
+            let border = UIBezierPath(rect: CGRect(x: 24, y: 24, width: w - 48, height: h - 48))
+            border.lineWidth = 3; border.stroke()
+            UIColor(white: 0.78, alpha: 1).setStroke()
+            let inner = UIBezierPath(rect: CGRect(x: 34, y: 34, width: w - 68, height: h - 68))
+            inner.lineWidth = 1.5; inner.stroke()
+
+            UIColor(white: 0.10, alpha: 1).setFill()
+            ctx.fill(CGRect(x: 34, y: 34, width: w - 68, height: 210))
+            "维兰德健康管理中心".draw(at: CGPoint(x: 72, y: 60), withAttributes: [
+                .font: UIFont.systemFont(ofSize: 26, weight: .medium),
+                .foregroundColor: UIColor(white: 0.75, alpha: 1)
+            ])
+            "健 康 体 检 报 告".draw(at: CGPoint(x: 72, y: 96), withAttributes: [
+                .font: UIFont.boldSystemFont(ofSize: 62), .foregroundColor: UIColor.white
+            ])
+            let f = DateFormatter(); f.dateFormat = "yyyy年MM月dd日 HH:mm"
+            "报告编号：\(report.id.prefix(12).uppercased())".draw(at: CGPoint(x: 72, y: 174), withAttributes: [
+                .font: UIFont.systemFont(ofSize: 24), .foregroundColor: UIColor(white: 0.8, alpha: 1)
+            ])
+            "出具时间：\(f.string(from: report.createdAt))".draw(at: CGPoint(x: w - 620, y: 174), withAttributes: [
+                .font: UIFont.systemFont(ofSize: 24), .foregroundColor: UIColor(white: 0.8, alpha: 1)
+            ])
+
+            "一、受检人基本信息".draw(at: CGPoint(x: 72, y: 286), withAttributes: [
+                .font: UIFont.boldSystemFont(ofSize: 32), .foregroundColor: UIColor(white: 0.12, alpha: 1)
+            ])
+
+            let tableY: CGFloat = 336
+            let tableH: CGFloat = 500
+            UIColor(white: 0.97, alpha: 1).setFill()
+            ctx.fill(CGRect(x: 72, y: tableY, width: w - 144, height: tableH))
+            UIColor(white: 0.75, alpha: 1).setStroke()
+            let tbl = UIBezierPath(rect: CGRect(x: 72, y: tableY, width: w - 144, height: tableH))
+            tbl.lineWidth = 1.5; tbl.stroke()
+
+            let info = session.personalInfo
+            let rows: [(String, String)] = [
+                ("姓　　名", info?.fullName ?? "—"),
+                ("性　　别", info?.gender ?? "—"),
+                ("出生日期", info.map { $0.birthDate.formatted(date: .abbreviated, time: .omitted) } ?? "—"),
+                ("证件号码", info?.idNumber ?? "—"),
+                ("联系电话", info?.phone ?? "—"),
+                ("身　　高", info.map { "\($0.height) cm" } ?? "—"),
+                ("体　　重", info.map { "\($0.weight) kg" } ?? "—"),
+                ("过敏病史", (info?.allergies.isEmpty ?? true) ? "无" : info!.allergies),
+                ("备　　注", (info?.notes.isEmpty ?? true) ? "无" : info!.notes),
+            ]
+            let labelFont = UIFont.systemFont(ofSize: 25, weight: .medium)
+            let valueFont = UIFont.systemFont(ofSize: 26)
+            let rowH: CGFloat = 50
+            for (i, row) in rows.enumerated() {
+                let y = tableY + 20 + CGFloat(i) * rowH
+                row.0.draw(at: CGPoint(x: 92, y: y), withAttributes: [
+                    .font: labelFont, .foregroundColor: UIColor.darkGray
+                ])
+                row.1.draw(at: CGPoint(x: 300, y: y), withAttributes: [
+                    .font: valueFont, .foregroundColor: UIColor.black
+                ])
+            }
+            UIColor(white: 0.82, alpha: 1).setFill()
+            ctx.fill(CGRect(x: 780, y: tableY + 12, width: 1.5, height: tableH - 24))
+
+            let photoRect = CGRect(x: 820, y: tableY + 24, width: 250, height: 320)
+            if let face {
+                face.draw(in: photoRect)
+            } else {
+                UIColor(white: 0.9, alpha: 1).setFill(); ctx.fill(photoRect)
+                "正脸照缺失".draw(at: CGPoint(x: 848, y: tableY + 170), withAttributes: [
+                    .font: UIFont.systemFont(ofSize: 22), .foregroundColor: UIColor.gray
+                ])
+            }
+            UIColor(white: 0.4, alpha: 1).setStroke()
+            let ph = UIBezierPath(rect: photoRect); ph.lineWidth = 2; ph.stroke()
+            "正脸照片".draw(at: CGPoint(x: 890, y: tableY + 352), withAttributes: [
+                .font: UIFont.systemFont(ofSize: 22), .foregroundColor: UIColor.darkGray
+            ])
+            "签署时间：\(session.consentSignedAt.map { f.string(from: $0) } ?? "未签署")".draw(
+                at: CGPoint(x: 820, y: tableY + 400), withAttributes: [
+                    .font: UIFont.systemFont(ofSize: 20), .foregroundColor: UIColor.darkGray
+                ])
+
+            "二、身份与影像核验".draw(at: CGPoint(x: 72, y: 880), withAttributes: [
+                .font: UIFont.boldSystemFont(ofSize: 32), .foregroundColor: UIColor(white: 0.12, alpha: 1)
+            ])
+            let imgY: CGFloat = 930
+            let thumbW: CGFloat = 350
+            let thumbH: CGFloat = 470
+            let gap: CGFloat = 40
+            var cells: [(String, UIImage?)] = [("正脸照片", face)]
+            for (i, img) in nude.prefix(3).enumerated() { cells.append(("裸体核验 · \(i + 1)", img)) }
+            for (i, cell) in cells.prefix(4).enumerated() {
+                let x = 72 + CGFloat(i) * (thumbW + gap)
+                let rect = CGRect(x: x, y: imgY, width: thumbW, height: thumbH)
+                if let img = cell.1 { img.draw(in: rect) }
+                else { UIColor(white: 0.92, alpha: 1).setFill(); ctx.fill(rect) }
+                UIColor(white: 0.55, alpha: 1).setStroke()
+                let bp = UIBezierPath(rect: rect); bp.lineWidth = 1.5; bp.stroke()
+                cell.0.draw(at: CGPoint(x: x + 80, y: imgY + thumbH + 12), withAttributes: [
+                    .font: UIFont.systemFont(ofSize: 22), .foregroundColor: UIColor.darkGray
+                ])
+            }
+            "说明：以上影像均为本次检查现场采集，经本机加密存储，仅用于本次健康体检报告核验。".draw(
+                at: CGPoint(x: 72, y: imgY + thumbH + 56), withAttributes: [
+                    .font: UIFont.systemFont(ofSize: 21), .foregroundColor: UIColor.gray
+                ])
+        }
+    }
+
     private func drawHeader(ctx: UIGraphicsImageRendererContext, report: ExamReport, session: ExamSession, width: CGFloat) {
         UIColor(white: 0.07, alpha: 1).setFill()
         ctx.fill(CGRect(x: 0, y: 0, width: width, height: 280))
